@@ -290,8 +290,9 @@ abonnements, la bio du compte, « Suivre », puis les 10 stories à la une du co
 réglage dans `IG_PROFILE`, `src/lib/social.js`). Le rond porte l'anneau rouge et orange
 et « Nouvelle story » tant qu'une story est en ligne : il faut `IG_TOKEN` (API
 Instagram) pour lire `me/stories` à chaque construction ; `home.js` éteint le rond 24 h
-après la publication. Sans jeton : chiffres saisis à la main (201 · 19 k · 446 au
-18 novembre) et rond gris.
+après la publication. Sans jeton : chiffres relevés à la main (219 publications,
+19 400 abonnés, 451 abonnements au 13 décembre) et rond gris — et ces trois nombres
+disparaissent d'eux-mêmes passé 45 jours de relevé, plutôt que de dater en silence.
 
 **Le lecteur** (`Player.astro` + `player.js`) — une capsule en bas de page, et un
 **studio** en plein écran qui s'ouvre en cliquant le titre : photos de la régie
