@@ -66,6 +66,11 @@ ligne avec des changements structurels greffés, si WordPress reste injoignable.
 
 ### Construction et mise en ligne
 
+- Workflow `.github/workflows/ig-token.yml` : entretient le secret `IG_TOKEN` tous les
+  lundis (un jeton Instagram vaut 60 jours, chaque rafraîchissement le repart pour 60).
+  Avec le secret `GH_PAT`, il réécrit `IG_TOKEN` lui-même ; sans lui, il vérifie seulement
+  que le jeton répond et ouvre une issue quand ce n'est plus le cas. Le jeton est masqué
+  dans les journaux.
 - Workflow `.github/workflows/deploy.yml` : à chaque poussée, toutes les heures
   (`7 * * * *`), à la demande, et sur `repository_dispatch: wp-publish`.
 - Variables : `SITE_URL=https://nikoprdn.github.io`, `BASE_PATH=/RM-test`,
@@ -351,8 +356,22 @@ mosaïque de pochettes en fond, bascule par onglets.
   contient pas de clé ; les variables GitHub ne sont pas accessibles d'ici).
   Nicolas le fera plus tard.
 - Le nombre d'abonnés et les adresses Facebook, TikTok, LinkedIn.
-- Un jeton de l'API Instagram (`IG_TOKEN`) pour que le rond suive les stories et que
-  les chiffres du profil se mettent à jour seuls.
+- **Le jeton de l'API Instagram** (`IG_TOKEN`), pour que les chiffres du profil et le rond
+  des stories se tiennent à jour seuls. Marche à suivre, mise au point le 13 décembre :
+  1. `developers.facebook.com` → **Create app**, type **Business**.
+  2. Produit **Instagram** → **API setup with Instagram business login**.
+  3. **Generate token** en face de @radiomonaco_officiel, se connecter, copier le jeton
+     (valable 60 jours ; le compte est déjà professionnel, aucune Page Facebook requise).
+  4. Le coller dans Settings → Secrets and variables → Actions → New repository secret,
+     nom `IG_TOKEN`. Le site le lit à la construction suivante.
+  5. Facultatif mais recommandé : un second secret `GH_PAT` (jeton GitHub *fine-grained*
+     sur ce dépôt, permission **Secrets : Read and write**). Avec lui, le workflow
+     « Jeton Instagram » renouvelle `IG_TOKEN` tout seul chaque lundi et il n'y a plus
+     jamais rien à faire. Sans lui, il faut régénérer le jeton tous les deux mois —
+     le workflow ouvre une issue quand il ne répond plus.
+  Les permissions `instagram_business_basic` suffisent pour les chiffres ; les stories en
+  cours (`me/stories`) peuvent demander un accès avancé — le code les lit dans un `try`,
+  leur absence ne casse rien, le rond reste simplement gris.
 - La validation des 64 visuels.
 - Une relecture du texte de présentation de Monte-Carlo.
 - Une exception durable pour `radio-monaco.com/wp-json/` dans le service de

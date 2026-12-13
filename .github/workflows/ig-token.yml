@@ -1,0 +1,105 @@
+# Entretient le jeton de l'API Instagram (secret IG_TOKEN).
+#
+# Un jeton Instagram longue durée vaut 60 jours. Sans entretien, les chiffres du profil
+# et le rond des stories retombent en panne deux mois après la mise en place, sans bruit.
+# Ce workflow le rafraîchit chaque lundi : chaque rafraîchissement le repart pour 60 jours.
+#
+# Deux modes, selon ce qui est configuré dans Settings → Secrets and variables → Actions :
+#   - avec le secret GH_PAT (jeton GitHub ayant le droit d'écrire les secrets) :
+#     le nouveau jeton remplace IG_TOKEN tout seul, il n'y a plus rien à faire ;
+#   - sans GH_PAT : le workflow se contente de vérifier que le jeton répond encore,
+#     et ouvre une issue dès qu'il ne répond plus, pour qu'on le régénère à la main.
+#
+# Le jeton n'apparaît jamais dans les journaux : il est masqué dès sa lecture.
+name: Jeton Instagram
+
+on:
+  schedule:
+    - cron: '41 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  entretien:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Rafraîchir le jeton
+        id: ig
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          PEUT_ECRIRE: ${{ secrets.GH_PAT != '' }}
+        run: |
+          set -euo pipefail
+          if [ -z "${IG_TOKEN}" ]; then
+            echo "Aucun secret IG_TOKEN : rien à entretenir."
+            echo "etat=absent" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          echo "::add-mask::${IG_TOKEN}"
+
+          # Le jeton répond-il encore ?
+          code=$(curl -sS -o /tmp/me.json -w '%{http_code}' --get \
+            --data-urlencode "fields=username" \
+            --data-urlencode "access_token=${IG_TOKEN}" \
+            https://graph.instagram.com/v23.0/me || echo 000)
+          if [ "$code" != "200" ]; then
+            echo "Le jeton ne répond plus (HTTP $code)."
+            echo "etat=mort" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          echo "Jeton valide pour $(python3 -c "import json;print(json.load(open('/tmp/me.json')).get('username','?'))")."
+
+          if [ "${PEUT_ECRIRE}" != "true" ]; then
+            echo "Pas de secret GH_PAT : le jeton n'est pas renouvelé ici."
+            echo "Il faudra le régénérer à la main avant la fin de ses 60 jours."
+            echo "etat=valide-sans-renouvellement" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+
+          # Un jeton se rafraîchit s'il a plus de 24 h et n'est pas expiré ; il repart pour 60 jours.
+          code=$(curl -sS -o /tmp/ref.json -w '%{http_code}' --get \
+            --data-urlencode "grant_type=ig_refresh_token" \
+            --data-urlencode "access_token=${IG_TOKEN}" \
+            https://graph.instagram.com/refresh_access_token || echo 000)
+          if [ "$code" != "200" ]; then
+            echo "Le rafraîchissement a échoué (HTTP $code)."
+            echo "etat=echec-rafraichissement" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          neuf=$(python3 -c "import json;print(json.load(open('/tmp/ref.json'))['access_token'])")
+          jours=$(python3 -c "import json;print(round(json.load(open('/tmp/ref.json')).get('expires_in',0)/86400))")
+          echo "::add-mask::${neuf}"
+          printf '%s' "$neuf" > /tmp/neuf.txt
+          echo "Nouveau jeton obtenu, valable $jours jours."
+          echo "etat=rafraichi" >> "$GITHUB_OUTPUT"
+
+      - name: Enregistrer le nouveau jeton
+        if: steps.ig.outputs.etat == 'rafraichi'
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+        run: |
+          set -euo pipefail
+          gh secret set IG_TOKEN --repo "${{ github.repository }}" < /tmp/neuf.txt
+          rm -f /tmp/neuf.txt
+          echo "Secret IG_TOKEN mis à jour."
+
+      - name: Prévenir si le jeton est hors service
+        if: steps.ig.outputs.etat == 'mort' || steps.ig.outputs.etat == 'echec-rafraichissement'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          titre="Le jeton Instagram ne répond plus"
+          deja=$(gh issue list --repo "${{ github.repository }}" --state open \
+                   --search "$titre in:title" --json number --jq 'length')
+          if [ "$deja" != "0" ]; then echo "Une issue est déjà ouverte."; exit 0; fi
+          gh issue create --repo "${{ github.repository }}" --title "$titre" --body \
+          "Le secret \`IG_TOKEN\` n'est plus accepté par l'API Instagram (état : ${{ steps.ig.outputs.etat }}).
+
+          Tant qu'il n'est pas remplacé, le site garde les chiffres du profil relevés à la main
+          dans \`rm-site/src/lib/social.js\` — et les efface d'eux-mêmes passé 45 jours — et le rond
+          du compte reste gris.
+
+          Pour le régénérer : developers.facebook.com → l'app Business → Instagram →
+          *API setup with Instagram business login* → **Generate token** en face du compte
+          @radiomonaco_officiel, puis coller le jeton dans Settings → Secrets and variables →
+          Actions → \`IG_TOKEN\`."
