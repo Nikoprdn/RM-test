@@ -82,7 +82,7 @@ const jsonld = [{
           <h2 style="margin:0;font-size:clamp(40px,4.8vw,68px);line-height:1;letter-spacing:-0.03em;font-weight:300"><span class="m"><span>À la</span></span> <span class="m"><span style="font-weight:600">une.</span></span></h2>
         </div>
         <div class="rise" style="display:flex;align-items:center;gap:10px;--d:.35s">
-          <a href={u('/category/a-la-une/')} class="more" style="margin-right:12px;display:inline-flex;align-items:center;gap:10px;font-size:15px;font-weight:500">Toutes les actus<I n="right" s={18} /></a>
+          <a href={u('/category/a-la-une/')} class="more" style="margin-right:12px;display:inline-flex;align-items:center;gap:10px;font-size:15px;font-weight:500">Toutes les actus</a>
           <button class="nb" type="button" data-news="-1" aria-label="Actualité précédente" style="width:50px;height:50px;border-radius:50%;border:1px solid rgba(20,18,24,.2);background:transparent;color:#141218;display:inline-flex;align-items:center;justify-content:center;cursor:pointer"><I n="left" s={19} /></button>
           <button class="nb" type="button" data-news="1" aria-label="Actualité suivante" style="width:50px;height:50px;border-radius:50%;border:1px solid rgba(20,18,24,.2);background:transparent;color:#141218;display:inline-flex;align-items:center;justify-content:center;cursor:pointer"><I n="right" s={19} /></button>
         </div>
@@ -99,7 +99,7 @@ const jsonld = [{
               <a href={u(p.path)} class:list={['slide nsl', { on: i === 0 }]} data-n={i} style="position:absolute;inset:0;display:flex;flex-direction:column;gap:16px">
                 <span style="font-size:12px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:#C8022A">{p.cat} · {dateShort(p.date)}</span>
                 <span style="font-size:clamp(30px,3vw,44px);font-weight:400;letter-spacing:-0.025em;line-height:1.1;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden">{p.title}</span>
-                <span class="more" style="display:inline-flex;align-items:center;gap:10px;font-size:15px;font-weight:500">Lire l’article<I n="right" s={18} /></span>
+                <span class="more" style="display:inline-flex;align-items:center;gap:10px;font-size:15px;font-weight:500">Lire l’article</span>
               </a>
             ))}
           </div>
@@ -131,11 +131,12 @@ const jsonld = [{
           <a class="igp-av" href={IGP.story ? 'https://www.instagram.com/stories/' + IGP.user + '/' : 'https://www.instagram.com/' + IGP.user + '/'} rel="noopener" data-ig-story={IGP.story ? String(IGP.story + 864e5) : undefined} aria-label={'Instagram de ' + IGP.name}><span><img src={asset('charte/sigle-blanc.svg')} alt="" /></span></a>
           <div class="igp-n"><b>{IGP.user}</b><span>{IGP.name}</span><em class="igp-live">Nouvelle story</em></div>
         </div>
+        {IGP.compteurs && (
         <dl class="igp-s rise" style="--d:.3s">
           <div><dt>publications</dt><dd>{IGP.posts}</dd></div>
           <div><dt>abonnés</dt><dd>{fmtFollowers(IGP.followers)}</dd></div>
           <div><dt>abonnements</dt><dd>{IGP.following}</dd></div>
-        </dl>
+        </dl>)}
         <p class="igp-b rise" style="--d:.32s">{IGP.bio.map((l) => <span>{l}</span>)}</p>
         <div class="rise" style="--d:.35s"><a href={'https://www.instagram.com/' + IGP.user + '/'} rel="noopener" class="igp-f"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.3" cy="6.7" r=".6"></circle></svg>Suivre @{IGP.user}</a></div>
         <div class="igp-hl rise" style="--d:.38s" aria-label="Stories à la une">
@@ -178,7 +179,7 @@ const jsonld = [{
               <button class:list={['thumb', { on: i === 0 }]} type="button" data-tgo={i} aria-label={label} aria-pressed={i === 0 ? 'true' : 'false'} style="width:72px;height:72px;padding:0;border:0;border-radius:16px;overflow:hidden;cursor:pointer;background:#2A2730"><img src={img} alt="" loading="lazy" style={`width:100%;height:100%;object-fit:cover;display:block;object-position:${pos}`} /></button>
             ))}
           </div>
-          <a href={u('/lequipe/')} class="more" style="margin-top:36px;display:inline-flex;align-items:center;gap:10px;font-size:15px;font-weight:500">Toute l’équipe<I n="right" s={18} /></a>
+          <a href={u('/lequipe/')} class="more" style="margin-top:36px;display:inline-flex;align-items:center;gap:10px;font-size:15px;font-weight:500">Toute l’équipe</a>
         </div>
       </div>
     </div>

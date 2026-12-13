@@ -57,7 +57,7 @@ const crumbs = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', it
     </div>
   </article>
   <section class="related wrap">
-    <div class="sec-t"><h2>À lire <b>aussi.</b></h2>{p.catSlug && <a href={u('/category/' + p.catSlug + '/')}>Toute la rubrique {p.cat}<I n="right" s={18} /></a>}</div>
+    <div class="sec-t"><h2>À lire <b>aussi.</b></h2>{p.catSlug && <a href={u('/category/' + p.catSlug + '/')}>Toute la rubrique {p.cat}</a>}</div>
     <div class="cards">{more.map((x) => <Card p={x} />)}</div>
   </section>
 </Base>

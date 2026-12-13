@@ -36,7 +36,7 @@ if (latest) items.push({ id: 'p:' + latest.e.au, kind: 'Nouveau podcast', title:
   const write = (o) => { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} };
   const ago = (iso) => { const d = new Date(iso + 'Z'), n = new Date(); const day = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()); const k = Math.round((day(n) - day(d)) / 864e5);
     const h = d.getHours() + 'h' + (d.getMinutes() ? String(d.getMinutes()).padStart(2, '0') : '');
-    return k <= 0 ? 'Aujourd’hui · ' + h : k === 1 ? 'Hier · ' + h : 'Il y a ' + k + ' jours'; };
+    return k <= 0 ? 'Aujourd’hui à ' + h : k === 1 ? 'Hier à ' + h : 'Il y a ' + k + ' jours'; };
   function initNtf() {
     const box = document.querySelector('.ntf'); if (!box || box.dataset.ok) return; box.dataset.ok = '1';
     const st = read(); let shown = 0;

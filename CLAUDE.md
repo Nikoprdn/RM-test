@@ -145,6 +145,45 @@ Source : Dropbox `Radio Monaco/CHARTE GRAPHIQUE RM/`.
   (Chronique, Mix DJ, L'intégrale) restent.
 - Pas encore traité : les volets « Nos radios » et les autres pages.
 
+### Ce qui « sent l'IA », et les sept effets (13 décembre 2026)
+
+Nicolas a envoyé deux reels Instagram et demandé qu'on s'y conforme.
+
+**« 20 signes que ton site a été fait avec l'IA »** (@anna.juery). Relevé sur le site :
+flèches sur les boutons, points médians, surtitres, fonds crème, tout en cartes,
+rond qui clignote, halo flou, pastilles, apparition au scroll, chiffres figés.
+Ce qui a été corrigé : les **flèches décoratives** des liens « voir tout », les pastilles
+rondes à flèche (`.feat-go`, la flèche de `.pod-t-p`) et les chevrons `›` des titres de
+rails ; les **points médians employés comme ponctuation** (« En ce moment, encore 12 min »,
+« Hier à 14 h », « En écoute sur Monte-Carlo ») ; la **numérotation 01 / 02 / 03** du menu
+mobile ; les **plages horaires** passées de `9h → 10h` à `9h – 10h` ; les **chiffres
+Instagram** (voir plus bas).
+Ce qui a été gardé, et pourquoi : les flèches de **navigation** (suivant/précédent,
+pagination) et le chevron d'ouverture de la pastille du jour, qui sont des commandes ;
+les points médians qui séparent deux **métadonnées** (« Direct · Monte-Carlo »,
+« 12 déc · 23 min »), qui portent de l'information ; le **point rouge qui pulse**, qui
+signale un direct réel lu sur le flux Icecast ; le **flou**, demandé explicitement
+(« liquid glass ») ; les **cartes** et les **pastilles**, qui mènent à de vrais contenus ;
+le **fond crème**, qui est la couleur du site et ne change pas sans l'accord de Nicolas.
+Les deux vidéos se contredisent sur l'apparition au scroll : la première la condamne,
+la seconde la vend. On la garde — elle est tenue par `animation-timeline: view()`, donc
+pilotée par le défilement, et elle s'éteint en animations réduites.
+
+**« 500 € vs 20 000 € : les 7 effets »** (@alexanderteghunian) : transitions entre
+sections, transitions entre pages, parallaxe, animations au scroll, réaction à la souris,
+photos et vidéos, micro-animations. Six étaient déjà en place (magnétisme et `data-reveal` ;
+`ClientRouter` avec lecteur et en-tête persistants ; `.plx` et `.hpx` ; la vidéo du logo
+en ouverture ; vu-mètre et pulsations). **Ajouté le 13 décembre : la réaction à la souris**
+— `.rm-lueur`, un voile clair calé sur la position du pointeur (`--mx` / `--my` posés par
+`site.js`) sur les volets radios et DJ. Rien n'est déplacé, donc aucun cadrage ne bouge ;
+éteint au doigt et en animations réduites. Pas de parallaxe sur les quatre photos
+d'ouverture : Nicolas les veut entières.
+
+**Les chiffres Instagram ne mentent plus.** `IG_PROFILE` porte une date de relevé
+(`releve`) ; `social.js` calcule `compteurs`, et l'accueil n'affiche les trois nombres que
+s'ils viennent de l'API ou si le relevé a moins de 45 jours. Relevé du 13 décembre :
+219 publications, 19 400 abonnés, 451 abonnements.
+
 ---
 
 ## Le lecteur ne cache rien (consigne du 17 novembre)

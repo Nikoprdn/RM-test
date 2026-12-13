@@ -17,7 +17,7 @@ const hm = (iso) => { const d = new Date(iso); const m = d.getMinutes(); return 
       </div>
       <div class="pg-act">
         <button class="btn-play pg-play" type="button" data-rm-live="0"><span class="pi"><I n="play" /></span>Écouter le direct</button>
-        {more && <a class="pg-all" href={u('/programmes/')}>Tout le programme<I n="right" s={18} /></a>}
+        {more && <a class="pg-all" href={u('/programmes/')}>Tout le programme</a>}
       </div>
     </header>
 
@@ -35,7 +35,7 @@ const hm = (iso) => { const d = new Date(iso); const m = d.getMinutes(); return 
             {x.img && <img class="pg-im" src={x.img} alt="" loading={i < 2 ? 'eager' : 'lazy'} />}
             <span class="pg-sc" aria-hidden="true"></span>
             <div class="pg-tx">
-              <span class="pg-k" data-pg-k>{hm(x.start)} → {hm(x.end)}</span>
+              <span class="pg-k" data-pg-k>{hm(x.start)} – {hm(x.end)}</span>
               <h2 class="pg-n">{x.name}</h2>
               {x.desc && <p class="pg-d">{x.desc}</p>}
             </div>
@@ -89,16 +89,16 @@ const hm = (iso) => { const d = new Date(iso); const m = d.getMinutes(); return 
           const k = el.querySelector('[data-pg-k]'); const p = el.querySelector('[data-pg-p]');
           if (on) {
             const left = Math.max(1, Math.round((x.e - now) / 60000));
-            k.innerHTML = `<span class="live-dot"></span>En ce moment · encore ${left} min`;
+            k.innerHTML = `<span class="live-dot"></span>En ce moment, encore ${left} min`;
             p.hidden = false; p.firstElementChild.style.width = Math.min(100, ((now - x.s) / (x.e - x.s)) * 100).toFixed(1) + '%';
           } else {
-            k.textContent = hm(x.s) + ' → ' + hm(x.e) + (past ? ' · terminé' : '');
+            k.textContent = hm(x.s) + ' – ' + hm(x.e) + (past ? ', terminé' : '');
             p.hidden = true;
           }
           rail.children[i] && rail.children[i].classList.toggle('done', past);
         });
         const d = new Date();
-        document.getElementById('pg-date').textContent = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, (c) => c.toUpperCase()) + ' · mis à jour en direct.';
+        document.getElementById('pg-date').textContent = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, (c) => c.toUpperCase()) + ', mis à jour en direct.';
         if (!placed && list) { const i = list.findIndex((x) => x.s <= now && now < x.e); if (i >= 0) { placed = true; go(i, false); } }
         mark();
       };

@@ -13,9 +13,9 @@ const qLink = (r) => (r.playlist !== null ? { href: plHref(r), label: 'Toute la 
   <section id={id} data-full data-reveal data-snap class="uvs">
     <div class="uvrow" data-dock-fit>
       {UNIVERS.map((r, g) => (
-        <article class:list={['ux', { dk: r.ink === '#141218', 'ux-g': r.playlist !== null }]} data-ux={r.ids[0]} data-ux-st={r.ids.join(',')} style={`--c:${r.color};--w:${r.wash};--d:${(g * 0.09 + 0.12).toFixed(2)}s`}>
+        <article class:list={['ux', { dk: r.ink === '#141218', 'ux-g': r.playlist !== null }]} data-lueur data-ux={r.ids[0]} data-ux-st={r.ids.join(',')} style={`--c:${r.color};--w:${r.wash};--d:${(g * 0.09 + 0.12).toFixed(2)}s`}>
           <img class="uxp" src={asset(r.photo)} alt="" loading="lazy" style={`object-position:${r.pos}`} />
-          <span class="uxt0" aria-hidden="true"></span><span class="uxs" aria-hidden="true"></span><span class="uxw" aria-hidden="true"></span><span class="uxbar" aria-hidden="true"></span>
+          <span class="rm-lueur" aria-hidden="true"></span><span class="uxt0" aria-hidden="true"></span><span class="uxs" aria-hidden="true"></span><span class="uxw" aria-hidden="true"></span><span class="uxbar" aria-hidden="true"></span>
           <button class="ux-hit" type="button" data-rm-live={r.ids[0]} aria-label={`Écouter Radio Monaco ${r.name}`}></button>
           <span class="uxb rise">
             <span class="uxh"><img class="uxl" src={asset(r.logoRgb)} alt={`Radio Monaco ${r.name}`} width="1175" height="423" /><span class="uxpl" aria-hidden="true"><I n="pp" /></span></span>
@@ -29,7 +29,7 @@ const qLink = (r) => (r.playlist !== null ? { href: plHref(r), label: 'Toute la 
                 </span>
                 <span class="uxql" data-ux-pll></span>
               </span>
-              <a class="uxqa" href={qLink(r).href}>{qLink(r).label}<I n="right" s={14} /></a>
+              <a class="uxqa" href={qLink(r).href}>{qLink(r).label}</a>
             </span>
           </span>
         </article>

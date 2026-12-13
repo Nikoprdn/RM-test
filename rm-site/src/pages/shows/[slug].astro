@@ -27,7 +27,7 @@ const ld = { '@context': 'https://schema.org', '@type': 'RadioSeries', name: sho
     </div>
     {pod && (
       <section style="margin-top:96px">
-        <div class="sec-t"><h2>Les derniers <b>épisodes.</b></h2><a href={u('/podcasts/' + pod.k + '/')}>Tous les épisodes<I n="right" s={18} /></a></div>
+        <div class="sec-t"><h2>Les derniers <b>épisodes.</b></h2><a href={u('/podcasts/' + pod.k + '/')}>Tous les épisodes</a></div>
         <EpisodeList show={pod} limit={6} />
       </section>
     )}

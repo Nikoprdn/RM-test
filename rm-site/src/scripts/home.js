@@ -34,7 +34,7 @@ function init() {
       const live = s.mode === 'live' && s.playing && ids.includes(s.station);
       const i = live ? s.station : ids[0]; const on = live;
       el.classList.toggle('on', on); el.classList.toggle('playing', on);
-      el.querySelector('[data-ux-status]').textContent = on ? (ids.length > 1 ? 'En écoute · ' + RM.stations[i].name : 'En écoute') : 'En direct';
+      el.querySelector('[data-ux-status]').textContent = on ? (ids.length > 1 ? 'En écoute sur ' + RM.stations[i].name : 'En écoute') : 'En direct';
       el.querySelectorAll('[data-ux-dep]').forEach((b) => b.classList.toggle('on', on && +b.dataset.uxDep === s.station));
       const st = RM.stations[i]; const q = el.querySelector('[data-mark]');
       // Paris diffuse le programme de Monte-Carlo : si son flux ne publie pas de titre,

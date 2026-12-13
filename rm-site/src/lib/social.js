@@ -7,24 +7,26 @@
 import { REELS } from './reels.js';
 
 export const SOCIAL = [
-  { key: 'instagram', name: 'Instagram', url: 'https://www.instagram.com/radiomonaco_officiel/', followers: 19000 },
+  { key: 'instagram', name: 'Instagram', url: 'https://www.instagram.com/radiomonaco_officiel/', followers: 19400 },
   { key: 'facebook', name: 'Facebook', url: 'https://www.facebook.com/radiomonaco', followers: null },
   { key: 'tiktok', name: 'TikTok', url: null, followers: null },
   { key: 'linkedin', name: 'LinkedIn', url: null, followers: null }
 ];
 
-// Profil Instagram, repris du compte (18/11/2026) : remplacé par les chiffres de l'API quand
+// Profil Instagram, relevé sur le compte le 13/12/2026 : remplacé par les chiffres de l'API quand
 // IG_TOKEN est configuré. Les stories à la une ne sont pas disponibles par l'API : leur liste
 // et leurs images se règlent ici (id = l'adresse instagram.com/stories/highlights/<id>/).
+// Sans jeton, ces chiffres vieillissent : `releve` date le relevé, et la page ne les affiche
+// plus passé un mois plutôt que d'annoncer un chiffre qu'elle ne sait plus vrai.
 export const IG_PROFILE = {
   user: 'radiomonaco_officiel',
   name: 'Radio Monaco',
   bio: ['The sound of Monte-Carlo', 'Music, News, Lifestyle & DJs', 'FM | DAB+ | WEB'],
-  posts: 201, followers: 19000, following: 446,
+  posts: 219, followers: 19400, following: 451, releve: '2026-12-13',
   highlights: [
     { t: 'Monaco', img: 'rm-monaco-baie.jpg', id: '18200758537020301' },
-    { t: 'Night Mood', img: 'rm-cover-nightmood.png', id: '18004301891807021' },
     { t: '100 % Mix DJ', img: 'rm-cover-mixdj.png', id: '17870842071011999' },
+    { t: 'Night Mood', img: 'rm-cover-nightmood.png', id: '18004301891807021' },
     { t: 'Festival Télé', img: 'rm-studio-2.jpg', id: '18117581536801478' },
     { t: 'F1 GP 2026', img: 'rm-casino.jpg', id: '18043046018581973' },
     { t: 'E-Prix 2026', img: 'reel-monaco2027.jpg', id: '17884010559560337' },
@@ -75,6 +77,10 @@ export async function getInstagram() {
   if (followers) P.followers = followers;
   if (profile.posts) P.posts = profile.posts;
   if (profile.following) P.following = profile.following;
+  // Les compteurs ne s'affichent que si on les sait justes : fournis par l'API, ou relevés
+  // à la main il y a moins de 45 jours. Passé ce délai, mieux vaut ne rien dire que dater.
+  const age = P.releve ? (Date.now() - Date.parse(P.releve)) / 864e5 : Infinity;
+  P.compteurs = !!(followers && profile.posts) || age < 45;
   cache = { live: !!(reels && reels.length), reels: reels && reels.length ? reels : REELS, followers, profile: P, story };
   return cache;
 }

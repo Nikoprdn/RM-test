@@ -103,6 +103,27 @@ function init() {
     const step = (now) => { const t = Math.min(1, (now - t0) / dur); se().scrollTop = from + dist * ez(t); if (t < 1 && !ctrl.signal.aborted) gliding = requestAnimationFrame(step); else { gliding = 0; onScroll(); } };
     cancelAnimationFrame(gliding); gliding = requestAnimationFrame(step);
   };
+  // ---- la lumière suit le curseur (volets radios et DJ sets) ----
+  // Un voile clair calé sur la position du pointeur. Rien n'est déplacé, donc aucun cadrage
+  // de photo ne bouge. Souris seulement : au doigt, le survol n'a pas de sens.
+  const lueurs = [...document.querySelectorAll('[data-lueur]')];
+  if (lueurs.length && !reduced && mm('(hover: hover) and (pointer: fine)')) {
+    let pend = 0, cible = null, px = 0, py = 0;
+    const pose = () => {
+      pend = 0; if (!cible) return;
+      const b = cible.getBoundingClientRect(); if (!b.width || !b.height) return;
+      cible.style.setProperty('--mx', (((px - b.left) / b.width) * 100).toFixed(1) + '%');
+      cible.style.setProperty('--my', (((py - b.top) / b.height) * 100).toFixed(1) + '%');
+    };
+    lueurs.forEach((n) => {
+      n.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        cible = n; px = e.clientX; py = e.clientY;
+        if (!pend) pend = requestAnimationFrame(pose);
+      }, sig);
+      n.addEventListener('pointerleave', () => { if (cible === n) cible = null; }, sig);
+    });
+  }
   // ---- magnétisme des sections : quand le défilement s'arrête entre deux rubriques, on glisse vers la plus proche ----
   // Les rubriques marquées data-snap ; à l'intérieur d'une rubrique plus haute que l'écran, on reste libre.
   const snaps = [...document.querySelectorAll('[data-snap]')];
