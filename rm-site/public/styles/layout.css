@@ -1024,8 +1024,9 @@ html.pl-night .prog{background:#b88ad0}
 #dock .dtx{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
 #dock .dtx:focus-visible{outline:2px solid #141218;outline-offset:3px;border-radius:8px}
 .stu{position:fixed;inset:0;z-index:120;overflow:hidden;background:#0B0910;color:#fff;
-  opacity:0;transition:opacity .4s ease}
-.stu.on{opacity:1}
+  opacity:0;transform:scale(.9);transform-origin:var(--ox,50%) var(--oy,100%);
+  transition:opacity .34s ease,transform .46s cubic-bezier(.16,.84,.12,1)}
+.stu.on{opacity:1;transform:none}
 .stu[hidden]{display:none}
 .stu-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 56%;transform:scale(1.06);filter:saturate(1.1)}
 .stu-sc{position:absolute;inset:0;background:radial-gradient(90% 70% at 72% 40%,rgba(228,3,46,.22),transparent 72%),linear-gradient(180deg,rgba(9,7,12,.86) 0%,rgba(9,7,12,.74) 44%,rgba(9,7,12,.93) 100%)}
@@ -1203,12 +1204,12 @@ html.pl-night .prog{background:#b88ad0}
 .pod-n-t{white-space:nowrap}
 .pod-n-t b{font-weight:600}
 .pod-n-c{display:inline-flex;opacity:.75;transition:transform .35s cubic-bezier(.16,.84,.12,1)}
-.pod-n.open .pod-n-c{transform:rotate(90deg)}
+.pod-n.open .pod-n-c{transform:rotate(180deg)}
 /* la liste se pose par-dessus la page (menu déroulant) : le bandeau de la page
    Podcasts laisse dépasser son contenu et passe au-dessus des rails */
 .pod-s-h .pod-b{overflow:visible;z-index:6}
 .pod-n{position:relative}
-.pod-n-l{position:absolute;left:50%;top:calc(100% + 10px);z-index:20;width:min(460px,calc(100vw - 32px));max-height:min(420px,52vh);overflow-y:auto;overscroll-behavior:contain;margin:0;margin-left:calc(min(460px,calc(100vw - 32px)) / -2);list-style:none;padding:6px;border-radius:20px;text-align:left;color:#141218;background:rgba(250,248,245,.94);-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);box-shadow:0 30px 60px -24px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.5);opacity:0;transform:translateY(-6px);transition:opacity .3s ease,transform .38s cubic-bezier(.16,.84,.12,1)}
+.pod-n-l{position:absolute;left:50%;top:calc(100% + 10px);z-index:20;width:min(460px,calc(100vw - 32px));max-height:min(420px,52vh);overflow-y:auto;overscroll-behavior:contain;margin:0;margin-left:calc(min(460px,calc(100vw - 32px)) / -2);list-style:none;padding:6px;border-radius:20px;text-align:left;color:#141218;background:rgba(250,248,245,.94);-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);box-shadow:0 30px 60px -24px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.5);opacity:0;transform:translateY(-6px) scale(.96);transform-origin:top center;transition:opacity .28s ease,transform .4s cubic-bezier(.16,.84,.12,1)}
 .pod-n.open .pod-n-l{opacity:1;transform:none}
 .pod-n-l li[hidden]{display:none}
 .pod-n-l button{display:flex;align-items:center;gap:11px;width:100%;margin:0;padding:6px 8px;border:0;border-radius:14px;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;transition:background .25s}
@@ -1222,7 +1223,7 @@ html.pl-night .prog{background:#b88ad0}
 .pod-n-l button:hover .pod-n-p,.pod-n-l button:focus-visible .pod-n-p{opacity:1;transform:none}
 @media (hover:none){.pod-n-p{opacity:1;transform:none}}
 @media (max-width:640px){.pod-n-b{font-size:13px;gap:9px}.pod-n-av img{width:24px;height:24px}}
-@media (prefers-reduced-motion:reduce){.pod-n,.pod-n-l,.pod-n-c{transition:none}}
+@media (prefers-reduced-motion:reduce){.pod-n,.pod-n-l,.pod-n-c{transition:none}.pod-n-l,.stu{transform:none}.stu{transition:opacity .2s ease}}
 
 /* ── Recherche : anneau rouge arrondi quand on y entre (choix S4, 17/11/2026) ──
    remplace le contour rectangulaire général du site, qui l'emportait ici. */
@@ -1448,3 +1449,23 @@ html.pl-night .prog{background:#b88ad0}
   .ux:hover>.rm-lueur,.djv:hover>.rm-lueur{opacity:1}
 }
 @media (prefers-reduced-motion:reduce){.rm-lueur{display:none}}
+
+/* ── Le bouton de lecture devient la progression (20 décembre 2026) ──
+   Pendant l'écoute, un anneau se remplit autour du bouton de l'épisode en cours :
+   on voit où on en est sans ouvrir le lecteur. `--p` est posé par `player.js`. */
+[data-epid].on .pod-t-p{opacity:1;transform:none}
+.shw-l .pl{position:relative}
+[data-epid].on .pod-t-p::after,.shw-l button.on .pl::after{content:'';position:absolute;inset:-4px;border-radius:50%;pointer-events:none;
+  background:conic-gradient(var(--red) var(--p,0%),rgba(228,3,46,.2) 0);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2.6px));
+          mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2.6px))}
+.shw-l button.on .pl::after{inset:-5px}
+
+/* ── Les images prennent le relais du chargement (20 décembre 2026) ──
+   Tant que la vignette n'est pas là, son emplacement respire ; à l'arrivée, l'image
+   s'y substitue en fondu. Classes posées par `site.js`, jamais sur une image en cache. */
+img.att{background:linear-gradient(100deg,#E9E5DF 34%,#F6F3EE 50%,#E9E5DF 66%) 0 0/300% 100%;animation:rmRelais 1.6s ease-in-out infinite}
+img.vu{animation:rmVu .45s ease both}
+@keyframes rmRelais{0%{background-position:100% 0}100%{background-position:0 0}}
+@keyframes rmVu{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){img.att,img.vu{animation:none;background:none}}

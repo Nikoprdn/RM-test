@@ -305,12 +305,23 @@ render();
     bgt = setInterval(() => { bgi = (bgi + 1) % bgs.length; bgs.forEach((im, i) => im.classList.toggle('on', i === bgi)); }, 9000);
   };
 
+  // Le studio sort de la capsule : il s'ouvre depuis le bouton cliqué, au lieu de
+  // surgir de nulle part. On pose l'origine du zoom sur le centre de ce bouton.
+  const depuisLaCapsule = () => {
+    const b = $('dock-open');
+    if (!b) return;
+    const r = b.getBoundingClientRect();
+    if (!r.width) return;
+    box.style.setProperty('--ox', Math.round(r.left + r.width / 2) + 'px');
+    box.style.setProperty('--oy', Math.round(r.top + r.height / 2) + 'px');
+  };
+
   let open = false;
   const show = (on) => {
     open = on;
     $('dock-open').setAttribute('aria-expanded', on ? 'true' : 'false');
     document.documentElement.style.overflow = on ? 'hidden' : '';
-    if (on) { box.hidden = false; setTab(RM.state.mode === 'live' ? 'live' : 'pods'); paint(); bgStart(); requestAnimationFrame(() => box.classList.add('on')); $('stu-close').focus(); }
+    if (on) { depuisLaCapsule(); box.hidden = false; setTab(RM.state.mode === 'live' ? 'live' : 'pods'); paint(); bgStart(); requestAnimationFrame(() => box.classList.add('on')); $('stu-close').focus(); }
     else { bgStop(); box.classList.remove('on'); setTimeout(() => { if (!open) box.hidden = true; }, 400); }
   };
   $('dock-open').addEventListener('click', () => show(true));
@@ -335,6 +346,31 @@ render();
   document.addEventListener('rm:state', () => { if (open) paint(); });
   document.addEventListener('rm:meta', () => { if (open) paint(); });
   document.addEventListener('rm:time', () => { if (open) tick(); });
+})();
+
+// ---- le bouton de lecture devient la progression ----
+// Sur une carte ou une ligne d'épisode en cours d'écoute, le bouton se change en anneau
+// qui se remplit : on voit où on en est sans avoir à ouvrir le lecteur. La liste des
+// boutons concernés n'est reprise qu'au changement d'état ou de page, pas à chaque seconde.
+(() => {
+  let vise = [];
+  const reprendre = () => {
+    vise.forEach((b) => b.style.removeProperty('--p'));
+    vise = [...document.querySelectorAll('[data-epid].on')];
+  };
+  const avancer = (e) => {
+    if (!vise.length) return;
+    const { t, d } = e.detail || {};
+    const p = d && isFinite(d) && d > 0 ? Math.min(1, Math.max(0, t / d)) : 0;
+    const v = (p * 100).toFixed(1) + '%';
+    vise.forEach((b) => b.style.setProperty('--p', v));
+  };
+  // 'rm:state' passe avant le marquage des épisodes, qui l'écoute aussi : on attend la fin du tour.
+  const plusTard = () => setTimeout(reprendre, 0);
+  document.addEventListener('rm:state', plusTard);
+  document.addEventListener('astro:page-load', plusTard);
+  document.addEventListener('rm:time', avancer);
+  plusTard();
 })();
 
 }

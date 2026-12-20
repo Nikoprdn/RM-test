@@ -47,7 +47,21 @@ function init() {
     if (id === active) return; active = id;
     links.forEach((a) => { const on = a.dataset.sec === id || (!targets.length && a.dataset.page && location.pathname.includes(a.dataset.page)); a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); });
     const el = links.find((a) => a.classList.contains('on'));
-    if (ind) { if (el) { ind.style.width = el.offsetWidth + 'px'; ind.style.transform = `translateX(${el.offsetLeft}px)`; ind.style.opacity = 1; } else ind.style.opacity = 0; }
+    // Le trait glisse d'une rubrique à l'autre, et ses deux bords ne partent pas ensemble :
+    // celui qui mène devance celui qui suit, le trait s'étire un peu, puis se repose.
+    if (ind) {
+      if (el) {
+        const l = el.offsetLeft, r = nav.clientWidth - (el.offsetLeft + el.offsetWidth);
+        const premier = ind.dataset.l === undefined;
+        const droite = !premier && l > +ind.dataset.l;
+        ind.style.setProperty('--dl', premier ? '0s' : droite ? '.6s' : '.4s');
+        ind.style.setProperty('--dr', premier ? '0s' : droite ? '.4s' : '.6s');
+        ind.style.setProperty('--l', l + 'px');
+        ind.style.setProperty('--r', r + 'px');
+        ind.dataset.l = l;
+        ind.style.opacity = 1;
+      } else { ind.style.opacity = 0; delete ind.dataset.l; }
+    }
   };
   if (!targets.length) { active = null; setActive(''); }
 
@@ -103,6 +117,23 @@ function init() {
     const step = (now) => { const t = Math.min(1, (now - t0) / dur); se().scrollTop = from + dist * ez(t); if (t < 1 && !ctrl.signal.aborted) gliding = requestAnimationFrame(step); else { gliding = 0; onScroll(); } };
     cancelAnimationFrame(gliding); gliding = requestAnimationFrame(step);
   };
+  // ---- les images prennent le relais du chargement ----
+  // L'emplacement d'une vignette respire doucement tant qu'elle n'est pas là, puis
+  // l'image s'y substitue en fondu, sans coupure. Une image déjà en cache s'affiche
+  // d'emblée : pas de clignotement sur une page déjà visitée. Les diaporamas et la
+  // mosaïque de la Playlist sont laissés de côté, ils ont leur propre animation.
+  if (!reduced) {
+    document.querySelectorAll('img[loading="lazy"]').forEach((im) => {
+      if (im.dataset.relais || im.closest('.pl-bg, .nsl, .tsl, [data-stu-bg]')) return;
+      im.dataset.relais = '1';
+      if (im.complete && im.naturalWidth) return;
+      im.classList.add('att');
+      const fini = () => { im.classList.remove('att'); im.classList.add('vu'); };
+      im.addEventListener('load', fini, { once: true, signal: ctrl.signal });
+      im.addEventListener('error', fini, { once: true, signal: ctrl.signal });
+    });
+  }
+
   // ---- la lumière suit le curseur (volets radios et DJ sets) ----
   // Un voile clair calé sur la position du pointeur. Rien n'est déplacé, donc aucun cadrage
   // de photo ne bouge. Souris seulement : au doigt, le survol n'a pas de sens.

@@ -123,7 +123,8 @@ html{scroll-behavior:auto}
 .nav{position:relative}
 .nav a.on{opacity:1}
 .nav a.on::after{opacity:0}
-.nav .ind{position:absolute;left:0;bottom:-9px;height:2px;border-radius:2px;background:#E4032E;pointer-events:none;transition:transform 1s cubic-bezier(.65,0,.12,1),width 1s cubic-bezier(.65,0,.12,1),opacity .5s ease}
+.nav .ind{position:absolute;left:var(--l,0);right:var(--r,100%);bottom:-9px;height:2px;border-radius:2px;background:#E4032E;pointer-events:none;transition:left var(--dl,.5s) cubic-bezier(.16,.84,.12,1),right var(--dr,.5s) cubic-bezier(.16,.84,.12,1),opacity .4s ease}
+@media (prefers-reduced-motion:reduce){.nav .ind{transition:opacity .2s ease}}
 .prog{position:absolute;left:0;right:0;bottom:-1px;height:2px;background:#E4032E;transform-origin:left;transform:scaleX(var(--rm-p,0));pointer-events:none;transition:opacity .5s ease}
 
 /* titres : révélés derrière un masque, mot à mot */

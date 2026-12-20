@@ -189,6 +189,38 @@ d'ouverture : Nicolas les veut entières.
 s'ils viennent de l'API ou si le relevé a moins de 45 jours. Relevé du 13 décembre :
 219 publications, 19 400 abonnés, 451 abonnements.
 
+### Les transitions qui servent (20 décembre 2026)
+
+Troisième reel envoyé par Nicolas : **« 10 transitions que l'IA ne te fera jamais »**
+(@nelsonlouiis) — interrupteur écrasé, maintenir pour confirmer, bouton magnétique, onglet
+glissant, chargement qui passe le relais, bouton qui devient une barre, menu qui sait d'où
+il vient, recherche qui s'ouvre, inclinaison selon la vitesse, cœur liquide. Demande de
+Nicolas : « appliquer ces méthodes pour rendre notre site plus facile à utiliser ».
+
+Quatre retenues, parce qu'elles disent quelque chose à l'auditeur :
+- **Le panneau sort du bouton cliqué.** Le studio du lecteur s'ouvre depuis la capsule
+  (`player.js` pose `--ox` / `--oy` sur `#stu` au clic, le CSS s'en sert comme
+  `transform-origin`) ; la liste des podcasts du jour sort de sa pastille
+  (`transform-origin:top center`). On sait d'où vient ce qui s'ouvre, et où ça se refermera.
+- **Le bouton de lecture devient la progression.** Sur la carte ou la ligne de l'épisode en
+  cours, un anneau rouge se remplit autour du bouton : on voit où on en est sans ouvrir le
+  lecteur. `player.js` pose `--p` sur les `[data-epid].on` à chaque `rm:time`, le CSS en fait
+  un `conic-gradient` masqué en anneau. La liste des boutons n'est reprise qu'au changement
+  d'état ou de page, pas à chaque seconde.
+- **Le trait du menu glisse par ses deux bords.** `.nav .ind` passe de `transform`+`width`
+  (1 s, d'un bloc) à `left` / `right` avec deux durées (0,4 s et 0,6 s selon le sens) : le
+  bord qui mène devance celui qui suit, le trait s'étire pendant le trajet puis se repose.
+  Mesuré : 81,6 px à mi-course pour 64,9 px au repos.
+- **Les images prennent le relais du chargement.** Une vignette qui n'est pas encore là voit
+  son emplacement respirer (`img.att`), puis l'image s'y substitue en fondu (`img.vu`). Une
+  image déjà en cache s'affiche d'emblée : pas de clignotement sur une page revisitée. La
+  mosaïque de la Playlist et les diaporamas sont laissés de côté, ils ont leur animation.
+
+Écartées, et pourquoi : l'interrupteur écrasé, le bouton magnétique, l'inclinaison selon la
+vitesse, le cœur liquide — de l'amusement, et on venait de nettoyer le site de ses tics le
+13 décembre. « Maintenir pour confirmer » ne sert à rien ici : le site ne détruit rien.
+« La recherche qui s'ouvre » non plus : celle des Podcasts est déjà ouverte et utile telle quelle.
+
 ---
 
 ## Le lecteur ne cache rien (consigne du 17 novembre)
