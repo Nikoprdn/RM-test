@@ -6,6 +6,8 @@
    (data-tab : accueil | recherche | jeux | podcasts). Une seule source : corriger ici corrige toutes les pages. */
 (function () {
   if (window.__rmBarre) return; window.__rmBarre = 1;
+  /* les mouvements communs (toucher, onde, arrivée, départ) */
+  if (!window.__rmMotion) { var mo = document.createElement('script'); mo.src = 'https://nikoprdn.github.io/RM-test/app-motion.js'; document.head.appendChild(mo); }
   var me = document.currentScript || document.querySelector('script[src*="app-barre.js"]');
   var ACT = (me && me.getAttribute('data-tab')) || '';
   /* sections GoodBarber de TEST NICOLAS : identifiant et adresse dans l'aperçu */
@@ -36,12 +38,23 @@
     '.rmb-b{position:absolute;left:10px;right:10px;top:8px;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;align-items:center;border-radius:26px;background:rgba(255,255,255,.94);' +
     '-webkit-backdrop-filter:blur(24px) saturate(1.4);backdrop-filter:blur(24px) saturate(1.4);box-shadow:0 10px 30px -14px rgba(20,18,24,.35),0 0 0 1px rgba(20,18,24,.04);pointer-events:auto}' +
     '.rmb a{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;color:#9B969F;font-size:11.5px;font-weight:500;text-decoration:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;transition:color .2s}' +
-    '.rmb a.on{color:' + INK + ';font-weight:600}.rmb a.on .rmb-h{fill:currentColor}.rmb a:active{opacity:.6}' +
+    '.rmb a{position:relative;z-index:1}.rmb a.on{color:' + INK + ';font-weight:600}.rmb a.on .rmb-h{fill:currentColor}' +
+    /* la pastille de l'onglet actif : elle glisse depuis l'onglet qu'on vient de quitter */
+    '.rmb-i{position:absolute;z-index:0;top:7px;bottom:7px;width:64px;margin-left:-32px;border-radius:18px;background:rgba(20,18,24,.06);' +
+    'transition:left .65s cubic-bezier(.34,1.4,.64,1),width .65s cubic-bezier(.34,1.4,.64,1)}' +
+    /* l'icône touchée saute légèrement */
+    '.rmb a.rmb-j svg{animation:rmbJ .55s cubic-bezier(.34,1.56,.64,1)}@keyframes rmbJ{0%{transform:scale(.8)}50%{transform:translateY(-3px) scale(1.12)}100%{transform:none}}' +
     '.rmb a svg{display:block}.rmb-gap{flex:0 0 82px}' +
     '.rmb-p{position:absolute;left:50%;top:-24px;width:66px;height:66px;margin-left:-33px;border-radius:50%;border:0;padding:0;background:var(--c,' + INK + ');display:grid;place-items:center;cursor:pointer;pointer-events:auto;' +
     'box-shadow:0 10px 22px -8px var(--g,rgba(20,18,24,.5));transition:background .45s,box-shadow .45s,transform .25s cubic-bezier(.2,.8,.2,1);-webkit-tap-highlight-color:transparent}' +
-    '.rmb-p:active{transform:scale(.94)}.rmb-p svg{display:block}' +
-    '.rmb-p.wait svg{display:none}.rmb-p.wait:after{content:"";width:22px;height:22px;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;animation:rmbs .8s linear infinite}' +
+    '.rmb-p svg{display:block;position:relative;z-index:1;transition:transform .45s cubic-bezier(.34,1.56,.64,1),opacity .2s}' +
+    '.rmb-p.swap svg{transform:scale(.4) rotate(-90deg);opacity:0}' +
+    /* en écoute : un halo lent dans la couleur de la radio, comme une respiration (seulement si le son joue vraiment) */
+    '.rmb-p:before{content:"";position:absolute;inset:-6px;border-radius:50%;background:var(--c);opacity:0;z-index:0;transition:opacity .4s}' +
+    '.rmb-p.on:before{animation:rmbH 2.6s ease-in-out infinite}@keyframes rmbH{0%,100%{transform:scale(.92);opacity:0}50%{transform:scale(1.08);opacity:.18}}' +
+    /* en attente du son : un arc tourne autour du bouton, l'icône reste */
+    '.rmb-p:after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2.5px solid transparent;opacity:0;transition:opacity .3s}' +
+    '.rmb-p.wait:after{border-top-color:var(--c);border-right-color:var(--c);opacity:1;animation:rmbs .9s linear infinite}' +
     '@keyframes rmbs{to{transform:rotate(360deg)}}' +
     'body{padding-bottom:calc(100px + env(safe-area-inset-bottom))}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
@@ -50,14 +63,30 @@
   var bar = document.createElement('nav'); bar.className = 'rmb'; bar.setAttribute('aria-label', 'Navigation');
   function tab(t) {
     var on = t.k === ACT;
-    return '<a href="' + link(t.sec) + '" data-slug="' + t.slug + '"' + (on ? ' class="on" aria-current="page"' : '') + '>' +
+    return '<a href="' + link(t.sec) + '" data-k="' + t.k + '" data-slug="' + t.slug + '"' + (on ? ' class="on" aria-current="page"' : '') + '>' +
       '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
       (t.k === 'accueil' ? IC.accueil.replace('<path', '<path class="rmb-h"') : IC[t.k]) + '</svg>' + t.t + '</a>';
   }
-  bar.innerHTML = '<div class="rmb-b">' + tab(TABS[0]) + tab(TABS[1]) + '<span class="rmb-gap"></span>' + tab(TABS[2]) + tab(TABS[3]) + '</div>' +
+  bar.innerHTML = '<div class="rmb-b"><span class="rmb-i"></span>' + tab(TABS[0]) + tab(TABS[1]) + '<span class="rmb-gap"></span>' + tab(TABS[2]) + tab(TABS[3]) + '</div>' +
     '<button class="rmb-p" type="button" aria-label="Écouter Radio Monaco">' + PLAY + '</button>';
   document.body.appendChild(bar);
   var btn = bar.querySelector('.rmb-p');
+  var pill = bar.querySelector('.rmb-i'), links = [].slice.call(bar.querySelectorAll('a'));
+  function pillTo(a, now) {
+    if (!a) { pill.style.opacity = 0; return; }
+    var br = bar.querySelector('.rmb-b').getBoundingClientRect(), r = a.getBoundingClientRect();
+    if (now) { pill.style.transition = 'none'; }
+    pill.style.left = (r.left - br.left + r.width / 2) + 'px'; pill.style.opacity = 1;
+    if (now) { void pill.offsetWidth; pill.style.transition = ''; }
+  }
+  var onA = bar.querySelector('a.on'), from = null;
+  try { var fv = JSON.parse(localStorage.getItem('rmTabFrom') || 'null'); localStorage.removeItem('rmTabFrom'); if (fv && Date.now() - fv.t < 6000) from = fv.k; } catch (e) {}   /* chaque section a sa propre vue : on passe par le stockage, valable quelques secondes */
+  var fromA = links.filter(function (a) { return a.getAttribute('data-k') === from; })[0];
+  requestAnimationFrame(function () {
+    pillTo(fromA && fromA !== onA ? fromA : onA, true);
+    setTimeout(function () { pillTo(onA); }, 60);
+  });
+  window.addEventListener('resize', function () { pillTo(bar.querySelector('a.on'), true); });
 
   /* le son est partagé avec l'accueil et les lecteurs (H.__rmAudio, H.__rmRadio) */
   var H = window;
@@ -72,7 +101,13 @@
     btn.style.setProperty('--c', r ? r.c : INK);
     btn.style.setProperty('--g', r ? r.c + 'aa' : 'rgba(20,18,24,.5)');
     btn.classList.toggle('wait', waiting);
-    btn.innerHTML = on ? PAUSE : PLAY;
+    btn.classList.toggle('on', playing());
+    var want = on ? 'pause' : 'play';
+    if (btn.getAttribute('data-ic') !== want) {
+      var first = !btn.getAttribute('data-ic'); btn.setAttribute('data-ic', want);
+      if (first) btn.innerHTML = on ? PAUSE : PLAY;
+      else { btn.classList.add('swap'); setTimeout(function () { btn.innerHTML = want === 'pause' ? PAUSE : PLAY; void btn.offsetWidth; btn.classList.remove('swap'); }, 160); }
+    }
     btn.setAttribute('aria-label', on ? 'Pause ' + (r ? 'Radio Monaco ' + r.n : '') : 'Écouter Radio Monaco ' + RAD[last()].n);
     if (k) { try { localStorage.setItem('rmLast', k); } catch (e) {} }
   }
@@ -94,7 +129,10 @@
   function preview() { try { return window.parent && window.parent !== window && /^\/pview\//.test(window.parent.location.pathname); } catch (e) { return false; } }
   bar.addEventListener('click', function (e) {
     var a = e.target.closest('a'); if (!a) return;
+    a.classList.remove('rmb-j'); void a.offsetWidth; a.classList.add('rmb-j');
     if (a.classList.contains('on')) { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    try { localStorage.setItem('rmTabFrom', JSON.stringify({ k: ACT, t: Date.now() })); } catch (err) {}
+    pillTo(a);
     if (!preview()) return;
     e.preventDefault();
     try { var P = window.parent, m = P.location.pathname.match(/^\/pview\/[^\/]+\//);
