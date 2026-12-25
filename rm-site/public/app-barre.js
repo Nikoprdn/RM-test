@@ -2,7 +2,7 @@
    Accueil · Recherche · [lecture] · Jeux · Podcasts. Le bouton central est le sigle Radio Monaco (25 décembre,
    demande de Nicolas) : quand rien ne joue, le sigle rouge complet, M compris — il relance alors la dernière radio
    écoutée ; en lecture, le cadre du sigle prend la couleur de la radio (rouge Monte-Carlo et Paris, orange
-   100 % Mix DJ, violet Night Mood) et porte la pause à la place du M ; pendant la connexion, un cercle qui tourne. Chargée par les pages sur mesure :
+   100 % Mix DJ, violet Night Mood) et porte la pause à la place du M ; sans fond, posé dans la barre (« transparent sans fond », même soir) ; pendant la connexion, un cercle qui tourne. Chargée par les pages sur mesure :
    <script src="https://nikoprdn.github.io/RM-test/app-barre.js" data-tab="accueil" defer></script>
    (data-tab : accueil | recherche | jeux | podcasts). Une seule source : corriger ici corrige toutes les pages. */
 (function () {
@@ -31,8 +31,7 @@
   };
   /* le sigle officiel (assets/charte/sigle-montecarlo.svg), recadré sur son cadre */
   var RED = '#E4032E';
-  var SIG = '<svg viewBox="30.47 30.47 140.32 140.32" width="64" height="64" aria-hidden="true">' +
-    '<rect x="46.06" y="46.06" width="109.14" height="109.14" rx="15.59" fill="#fff"/>' +
+  var SIG = '<svg viewBox="30.47 30.47 140.32 140.32" width="50" height="50" aria-hidden="true">' +
     '<path class="rmb-f" d="M108.43,155.2h31.18c8.61,0,15.59-6.98,15.59-15.59V61.65c0-8.61-6.98-15.59-15.59-15.59H61.65c-8.61,0-15.59,6.98-15.59,15.59v77.95c0,8.61,6.98,15.59,15.59,15.59h31.18v15.59h-31.18c-17.19,0-31.18-13.99-31.18-31.18V61.65c0-17.19,13.99-31.18,31.18-31.18h77.95c17.19,0,31.18,13.99,31.18,31.18v77.95c0,17.19-13.99,31.18-31.18,31.18h-31.18v-15.59Z"/>' +
     '<polygon class="rmb-m" points="139.61 61.65 139.61 139.61 124.02 139.61 124.02 77.24 108.43 77.24 108.43 139.61 92.83 139.61 92.83 77.24 77.24 77.24 77.24 139.61 61.65 139.61 61.65 61.65 139.61 61.65"/>' +
     '<g class="rmb-z"><rect x="81.5" y="78" width="13" height="45" rx="2.6"/><rect x="106.8" y="78" width="13" height="45" rx="2.6"/></g>' +
@@ -45,9 +44,9 @@
     '-webkit-backdrop-filter:blur(24px) saturate(1.4);backdrop-filter:blur(24px) saturate(1.4);box-shadow:0 10px 30px -14px rgba(20,18,24,.35),0 0 0 1px rgba(20,18,24,.04);pointer-events:auto}' +
     '.rmb a{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;color:#9B969F;font-size:11.5px;font-weight:500;text-decoration:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;transition:color .2s}' +
     '.rmb a.on{color:' + INK + ';font-weight:600}.rmb a.on .rmb-h{fill:currentColor}.rmb a:active{opacity:.6}' +
-    '.rmb a svg{display:block}.rmb-gap{flex:0 0 82px}' +
-    '.rmb-p{position:absolute;left:50%;top:-22px;width:64px;height:64px;margin-left:-32px;border:0;padding:0;background:none;display:block;cursor:pointer;pointer-events:auto;--c:' + RED + ';' +
-    'filter:drop-shadow(0 8px 12px var(--g,rgba(20,18,24,.28)));transition:filter .45s,transform .25s cubic-bezier(.2,.8,.2,1);-webkit-tap-highlight-color:transparent}' +
+    '.rmb a svg{display:block}.rmb-gap{flex:0 0 74px}' +
+    '.rmb-p{position:absolute;left:50%;top:calc(8px + (100% - 18px - env(safe-area-inset-bottom)) / 2 - 25px);width:50px;height:50px;margin-left:-25px;border:0;padding:0;background:none;display:block;cursor:pointer;pointer-events:auto;--c:' + RED + ';' +
+    'transition:transform .25s cubic-bezier(.2,.8,.2,1);-webkit-tap-highlight-color:transparent}' +
     '.rmb-p:active{transform:scale(.94)}.rmb-p svg{display:block;overflow:visible}' +
     '.rmb-f,.rmb-m,.rmb-z{fill:var(--c);transition:fill .45s,opacity .3s}.rmb-w{stroke:var(--c);opacity:0;transform-origin:100.63px 100.63px}' +
     '.rmb-z{opacity:0}.rmb-p.on .rmb-m{opacity:0}.rmb-p.on .rmb-z{opacity:1}' +
@@ -80,7 +79,6 @@
   function paint() {
     var on = playing() || waiting, k = on ? H.__rmRadio : '', r = RAD[k];
     btn.style.setProperty('--c', r ? r.c : RED);
-    btn.style.setProperty('--g', r ? r.c + '66' : 'rgba(20,18,24,.28)');
     btn.classList.toggle('wait', waiting);
     btn.classList.toggle('on', on && !waiting);
     btn.setAttribute('aria-label', on ? 'Pause ' + (r ? 'Radio Monaco ' + r.n : '') : 'Écouter Radio Monaco ' + RAD[last()].n);
