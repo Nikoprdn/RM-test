@@ -97,12 +97,14 @@ $('pl').addEventListener('click', function (e) {
   au.src = R.st + '?r=' + Date.now();          // direct : on repart toujours du présent
   au.play().catch(function () { playing = false; H.__rmRadio = ''; setState('off'); });
 });
-function onPlaying() { if (playing) setState('on'); }
+/* la barre du bas (app-barre.js) agit sur le même son : ce lecteur suit ce qu'elle fait, pause comme reprise */
+function onPlaying() { playing = H.__rmRadio === RADIO; setState(playing ? 'on' : 'off'); }
+function onPause() { if (playing && au.paused) { playing = false; setState('off'); } }
 function onWaiting() { if (playing) setState('wait'); }
 function onError() { if (playing) { playing = false; H.__rmRadio = ''; setState('off'); } }
-au.addEventListener('playing', onPlaying); au.addEventListener('waiting', onWaiting); au.addEventListener('error', onError);
+au.addEventListener('playing', onPlaying); au.addEventListener('waiting', onWaiting); au.addEventListener('error', onError); au.addEventListener('pause', onPause);
 // à la sortie de la page, on détache nos écouteurs (le son, lui, continue)
-window.addEventListener('pagehide', function () { au.removeEventListener('playing', onPlaying); au.removeEventListener('waiting', onWaiting); au.removeEventListener('error', onError); });
+window.addEventListener('pagehide', function () { au.removeEventListener('playing', onPlaying); au.removeEventListener('waiting', onWaiting); au.removeEventListener('error', onError); au.removeEventListener('pause', onPause); });
 if (playing) setState('on');
 
 // ——— Titre en cours, pochette, trois derniers titres (mêmes sources que le site) ———
@@ -148,5 +150,7 @@ function read() {
 }
 read(); setInterval(read, 15000);
 </script>
+<!-- barre du bas commune à toute l'application (25 décembre) -->
+<script src="https://nikoprdn.github.io/RM-test/app-barre.js" data-tab="" defer></script>
 </body>
 </html>
