@@ -21,10 +21,6 @@ body>*:not(.bgc):not(.bgs){position:relative;z-index:1}
 body{padding:18px 24px calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center}
 .logo{height:46px;width:auto;margin:34px 0 28px;opacity:.95}
 .cv{position:relative;width:min(78vw,320px);aspect-ratio:1;border-radius:22px;overflow:hidden;background:rgba(255,255,255,.06);box-shadow:0 40px 80px -30px rgba(0,0,0,.85),0 0 0 1px rgba(255,255,255,.06)}
-/* la pochette respire avec le son (25 décembre) : en pause elle recule, à la lecture elle s'avance, avec un léger rebond */
-.cv{scale:.86;box-shadow:0 18px 40px -24px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.06);transition:scale .8s cubic-bezier(.34,1.45,.64,1),box-shadow .8s cubic-bezier(.22,1,.36,1)}
-.on .cv{scale:1;box-shadow:0 46px 90px -30px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.08)}
-.cv img{transform:scale(1.04);transition:opacity .5s,transform .9s cubic-bezier(.22,1,.36,1)}.cv img.out{transform:scale(1.1)}.cv img:not(.out){transform:none}
 .cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .5s}
 .cv img.out{opacity:0}
 .lv{margin-top:24px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.78);display:flex;gap:8px;align-items:center}
@@ -35,16 +31,9 @@ h1{margin-top:10px;font-size:24px;font-weight:700;line-height:1.15;text-align:ce
 .ar{margin-top:4px;font-size:16px;color:rgba(255,255,255,.6);text-align:center}
 .pl{margin-top:26px;width:76px;height:76px;border-radius:50%;border:0;background:#fff;box-shadow:0 18px 40px -16px rgba(0,0,0,.75);display:grid;place-items:center;cursor:pointer;transition:transform .15s,background .2s}
 .pl:active{transform:scale(.94)}
-.pl{position:relative}
-/* lecture / pause : l'une s'efface en tournant pendant que l'autre arrive ; en attente, un arc tourne autour du bouton */
-.pl svg{position:absolute;left:50%;top:50%;margin:-14px 0 0 -14px;transition:transform .5s cubic-bezier(.34,1.56,.64,1),opacity .25s}
-.pl .ic-pa{transform:scale(.3) rotate(-90deg);opacity:0}.pl .ic-pl{margin-left:-12px}
-.on .pl .ic-pl{transform:scale(.3) rotate(90deg);opacity:0}.on .pl .ic-pa{transform:none;opacity:1}
-.pl:after{content:"";position:absolute;inset:-7px;border-radius:50%;border:2.5px solid transparent;opacity:0;transition:opacity .3s}
-.wait .pl:after{border-top-color:var(--c);border-right-color:var(--c);opacity:1;animation:spin .9s linear infinite}
-.on .pl{animation:breath 2.8s ease-in-out infinite}
-@keyframes breath{0%,100%{box-shadow:0 18px 40px -16px rgba(0,0,0,.75),0 0 0 0 var(--h)}50%{box-shadow:0 18px 40px -16px rgba(0,0,0,.75),0 0 0 10px var(--h)}}
-.hs li{animation:rmIn .7s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i,0) * 70ms)}
+.pl i{display:block;border-left:22px solid var(--c);border-top:13px solid transparent;border-bottom:13px solid transparent;margin-left:6px}
+.on .pl i{border:0;margin:0;width:24px;height:26px;border-left:8px solid var(--c);border-right:8px solid var(--c)}
+.wait .pl i{border:3px solid rgba(20,18,24,.12);border-top-color:var(--c);width:28px;height:28px;border-radius:50%;margin:0;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .hs{width:100%;max-width:420px;margin-top:34px}
 .hs h2{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.45);margin-bottom:10px}
@@ -70,7 +59,7 @@ h1{margin-top:10px;font-size:24px;font-weight:700;line-height:1.15;text-align:ce
 <div class="lv rm-in" style="--i:2"><span class="dot"></span><span id="st">En direct</span></div>
 <h1 id="ti" class="rm-in" style="--i:3"></h1>
 <div class="ar rm-in" id="ar" style="--i:3"></div>
-<button class="pl rm-in" style="--i:4" id="pl" type="button" aria-label="Écouter"><svg class="ic-pl" width="28" height="28" viewBox="0 0 24 24" fill="var(--c)"><path d="M7 4.5v15l13-7.5z"/></svg><svg class="ic-pa" width="28" height="28" viewBox="0 0 24 24" fill="var(--c)"><rect x="5.5" y="4" width="4.6" height="16" rx="1.3"/><rect x="13.9" y="4" width="4.6" height="16" rx="1.3"/></svg></button>
+<button class="pl rm-in" style="--i:4" id="pl" type="button" aria-label="Écouter"><i></i></button>
 <div class="hs rm-in" id="hs" style="--i:5"></div>
 <script>
 // ——— Réglage de la radio de cette section ———
@@ -141,7 +130,7 @@ function history() {
 }
 function renderHistory() {
   var rows = hist.filter(function (x) { return x.title.trim().toLowerCase() !== last.toLowerCase(); }).slice(0, 3);
-  $('hs').innerHTML = rows.length ? '<h2>Déjà diffusés</h2><ul>' + rows.map(function (x, n) { var s = split(x.title.trim()); return '<li style="--i:' + n + '"><img src="' + esc(R.fixed ? sig : (x.cover || sig)) + '" alt=""><span><b>' + esc(s.t) + '</b><em>' + esc(s.a) + '</em></span></li>'; }).join('') + '</ul>' : '';
+  $('hs').innerHTML = rows.length ? '<h2>Déjà diffusés</h2><ul>' + rows.map(function (x) { var s = split(x.title.trim()); return '<li><img src="' + esc(R.fixed ? sig : (x.cover || sig)) + '" alt=""><span><b>' + esc(s.t) + '</b><em>' + esc(s.a) + '</em></span></li>'; }).join('') + '</ul>' : '';
 }
 function read() {
   fetch(meta + '.xspf?r=' + Date.now(), { cache: 'no-store' }).then(function (x) { return x.ok ? x.text() : ''; }).then(function (txt) {
@@ -159,6 +148,5 @@ function read() {
 }
 read(); setInterval(read, 15000);
 </script>
-<script src="https://nikoprdn.github.io/RM-test/app-motion.js" defer></script>
 </body>
 </html>
