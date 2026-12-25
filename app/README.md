@@ -11,3 +11,19 @@ Sources des sections « Custom code » de l'application (copiées dans le back-o
 - `menu-podcasts.html` — menu « Podcasts » ; lit `app-podcasts.json`, publié par le site
 
 Le site ne les sert pas : ils ne servent qu'à garder une trace et à recharger le code dans GoodBarber.
+
+## La barre du bas (`rm-site/public/app-barre.js`, 25 décembre)
+
+Une seule source, servie par le site : Accueil · Recherche · [sigle] · Jeux · Podcasts. Le sigle est le bouton de lecture
+(M rouge au repos, pause dans la couleur de la radio en lecture), sans fond, légèrement au-dessus de la barre qui se
+soulève sous lui.
+
+- **Aperçu et version web** : les pages sont des cadres dans la fenêtre de l'application. La première page sur mesure
+  qui charge le fichier installe la barre *dans cette fenêtre* ; elle y reste sur toutes les pages, y compris celles de
+  GoodBarber (Actualités, Recherche, Réglages, Favoris, articles), et suit l'adresse pour marquer l'onglet.
+- **Page seule dans sa fenêtre** (application native) : la barre se pose dans la page. Les pages de GoodBarber n'en
+  ont donc pas ; piste à essayer : le menu « Custom Code » (Mon app › Structure › Menu, aujourd'hui « Aucun menu »).
+- Chargée par l'accueil, Jeux, Podcasts et les quatre lecteurs (`data-tab=""` pour les lecteurs).
+- GoodBarber remet à zéro le bas du `body` des pages sur mesure (`body:not([data-gb-no-inset])`) : la place gardée
+  sous les pages est posée en `!important` par la barre.
+- Les lecteurs suivent le son partagé : une pause ou une reprise faite depuis la barre change aussi leur bouton.
