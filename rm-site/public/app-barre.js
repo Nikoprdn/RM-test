@@ -11,7 +11,7 @@
   /* sections GoodBarber de TEST NICOLAS : identifiant et adresse dans l'aperçu */
   var TABS = [
     { k: 'accueil', t: 'Accueil', sec: 79622242, slug: 'accueil' },
-    { k: 'recherche', t: 'Recherche', sec: 79503691, slug: 'search' },
+    { k: 'recherche', t: 'Recherche', sec: 79503694, slug: 'recherche' },
     { k: 'jeux', t: 'Jeux', sec: 79620298, slug: 'jeux' },
     { k: 'podcasts', t: 'Podcasts', sec: 79503683, slug: 'podcasts-2' }
   ];
