@@ -107,6 +107,8 @@ a.tk:active{transform:scale(.98)}
 .tk-d{flex:none;display:flex;flex-direction:column;gap:4px}
 .tk-d i{width:4px;height:4px;border-radius:2px;background:#D6D1CB;transition:height .4s,background .4s}
 .tk-d i.on{height:12px;background:#141218}
+/* barre du bas commune (app-barre.js, 25 décembre) */
+.mb{display:none!important}
 </style>
 </head>
 <body>
@@ -340,5 +342,6 @@ function tkNext() {
 R.forEach(paintRow); paintState();
 R.forEach(read); setInterval(function () { R.forEach(read); }, 20000); setInterval(paintState, 3000);
 </script>
+<script src="https://nikoprdn.github.io/RM-test/app-barre.js" data-tab="accueil" defer></script>
 </body>
 </html>
