@@ -358,6 +358,12 @@ mosaïque de pochettes en fond, bascule par onglets.
 
 À ne pas reproposer sans raison nouvelle.
 
+- **Application, animations « de 2026 »** (25 décembre) : toucher à ressort et rebond, onde
+  colorée sur les boutons de lecture, arrivée des pages avec flou qui se dissipe, page qui recule
+  au départ, pastille de la barre du bas qui glisse d'un onglet à l'autre, icône qui saute, halo
+  qui respire et arc d'attente autour du bouton central, pochette du lecteur qui recule en pause.
+  Mis en ligne puis « Je n'aime pas du tout », tout retiré. La barre du bas elle-même est gardée.
+
 - Une page Podcasts en **chapitrage** (une émission ouverte séquence par
   séquence) et en **arborescence** (les 20 rendez-vous classés en branches).
   Monté entièrement, refusé.
