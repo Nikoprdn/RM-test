@@ -19,8 +19,10 @@
   var HOTE = !!(me && me.getAttribute('data-host'));           /* on tourne dans la fenêtre de l'application */
   var ACT = (me && me.getAttribute('data-tab')) || '';
   var PAD = 'calc(108px + env(safe-area-inset-bottom))';       /* la place à garder libre en bas de chaque page */
-  /* ce que la barre demande aux pages : de la place en bas ; la fiche d'un jeu garde son bouton au-dessus d'elle */
-  var PADCSS = 'body{padding-bottom:' + PAD + '}#md .ft{padding-bottom:calc(116px + env(safe-area-inset-bottom))}';
+  /* ce que la barre demande aux pages : de la place en bas. !important, parce que GoodBarber remet à zéro le bas du
+     body des pages sur mesure (body:not([data-gb-no-inset])). L'accueil garde en plus sa propre marge (.pg) : son
+     body a une hauteur fixe, c'est elle qui compte. La fiche d'un jeu garde son bouton au-dessus de la barre. */
+  var PADCSS = 'body{padding-bottom:' + PAD + '!important}#md .ft{padding-bottom:calc(116px + env(safe-area-inset-bottom))}';
 
   var H = window;
   if (!HOTE) { try { if (window.parent && window.parent !== window && window.parent.document) H = window.parent; } catch (e) { H = window; } }
