@@ -113,7 +113,7 @@
     '@media (prefers-reduced-transparency:reduce){.rmb{--v1:rgba(255,255,255,.95);--v2:rgba(255,255,255,.92);--l1:#fff;--l2:rgba(255,255,255,.94)}.rmb.sombre{--v1:rgba(44,42,50,.96);--v2:rgba(30,28,35,.95);--l1:rgba(70,66,78,.97);--l2:rgba(40,38,46,.96)}.rmb-e{display:none}}' +
     /* fenêtre de l'application : les pages de GoodBarber défilent avec elle, on leur garde la même place en bas,
        dans la couleur de la page (--rmb-fond) pour que le verre ne révèle pas une bande d'une autre teinte */
-    (HOTE ? 'html.rmb-natif body{padding-bottom:' + PAD + ';background-color:var(--rmb-fond)}' : PADCSS);
+    (HOTE ? 'html.rmb-natif body{padding-bottom:' + PAD + ';background-color:var(--rmb-fond)!important}' : PADCSS);   /* !important : GoodBarber pose sa couleur en ligne sur le body */
   /* la couleur de fond de la fenêtre de l'application, relevée avant que la barre ne s'en mêle */
   var FOND0 = '';
   try { FOND0 = getComputedStyle(document.body).backgroundColor; document.documentElement.style.setProperty('--rmb-fond', FOND0); } catch (e) {}
