@@ -1,15 +1,25 @@
-/* Barre du bas de l'application TEST NICOLAS (25 décembre 2026, modèle « Center FAB » envoyé par Nicolas).
-   Accueil · Recherche · [lecture] · Jeux · Podcasts.
-   Le bouton central est le sigle Radio Monaco, sans fond, posé légèrement au-dessus de la barre (la barre se soulève
-   sous lui pour le porter) : quand rien ne joue, le sigle rouge complet, M compris — il relance alors la dernière
-   radio écoutée ; en lecture, le cadre du sigle prend la couleur de la radio (rouge Monte-Carlo et Paris, orange
-   100 % Mix DJ, violet Night Mood) et porte la pause à la place du M ; pendant la connexion, un cercle qui tourne.
-   « Il faut absolument que la barre reste sur toutes les pages, en premier plan » (Nicolas, 25 décembre) :
+/* Barre du bas de l'application TEST NICOLAS.
+   Accueil · Recherche · [sigle] · Jeux · Podcasts.
+   26 décembre 2026 — « Nous allons changer radicalement. Je veux que l'on prenne les caractéristiques du dernier iOS.
+   Je veux que la barre soit en Liquid Glass. Avec le sigle au milieu qui est le centre de tout. » (Nicolas)
+   - Le verre : une capsule flottante, translucide, qui laisse passer la couleur de ce qu'elle recouvre (flou léger,
+     saturation relevée), avec un reflet sur son bord. Elle s'adapte à la page : claire sur une page claire, sombre
+     sur une page sombre (les lecteurs, la fiche d'un jeu), comme le verre d'iOS.
+   - Le sigle est une lentille de verre, plus grande que la barre, au centre. La barre s'ouvre autour d'elle : ses
+     deux moitiés se terminent en arc, concentriques à la lentille. C'est le bouton de lecture : sigle rouge complet
+     quand rien ne joue (il relance la dernière radio écoutée) ; en lecture, le cadre prend la couleur de la radio
+     (rouge Monte-Carlo et Paris, orange 100 % Mix DJ, violet Night Mood) et porte la pause à la place du M ;
+     pendant la connexion, un cercle qui tourne.
+   - Sous la barre, le contenu se floute progressivement (le « bord de défilement » d'iOS).
+   - Ce qu'on n'a PAS repris d'iOS 26 : la barre qui se replie au défilement. Critiquée, en partie abandonnée par
+     Apple, et contraire à la consigne du 25 décembre : « il faut absolument que la barre reste sur toutes les
+     pages, en premier plan ». Pas non plus de pastille qui glisse d'un onglet à l'autre (refusée le 25 décembre) :
+     l'onglet actif a sa pastille de verre, posée, sans trajet.
+   Où vit la barre :
    - dans l'aperçu et la version web, les pages sont des cadres posés dans la fenêtre de l'application : la barre
      s'installe dans cette fenêtre, au-dessus de tout, une fois pour toutes. Elle reste donc sur les pages de
-     GoodBarber (Actualités, Recherche, Réglages, Favoris, articles) et sur les lecteurs, et ne se recharge pas
-     d'une page à l'autre ;
-   - quand la page est seule dans sa fenêtre (application native), la barre se pose dans la page, comme avant.
+     GoodBarber (Actualités, Recherche, Réglages, Favoris, articles) et sur les lecteurs ;
+   - quand la page est seule dans sa fenêtre (application native), la barre se pose dans la page.
    Chargée par les pages sur mesure :
    <script src="https://nikoprdn.github.io/RM-test/app-barre.js" data-tab="accueil" defer></script>
    (data-tab : accueil | recherche | jeux | podcasts). Une seule source : corriger ici corrige toutes les pages. */
@@ -59,33 +69,54 @@
     podcasts: '<rect x="9" y="3.5" width="6" height="10" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5v3"/>'
   };
   /* le sigle officiel (assets/charte/sigle-montecarlo.svg), recadré sur son cadre */
-  var SIG = '<svg viewBox="30.47 30.47 140.32 140.32" width="54" height="54" aria-hidden="true">' +
+  var SIG = '<svg viewBox="30.47 30.47 140.32 140.32" width="42" height="42" aria-hidden="true">' +
     '<path class="rmb-f" d="M108.43,155.2h31.18c8.61,0,15.59-6.98,15.59-15.59V61.65c0-8.61-6.98-15.59-15.59-15.59H61.65c-8.61,0-15.59,6.98-15.59,15.59v77.95c0,8.61,6.98,15.59,15.59,15.59h31.18v15.59h-31.18c-17.19,0-31.18-13.99-31.18-31.18V61.65c0-17.19,13.99-31.18,31.18-31.18h77.95c17.19,0,31.18,13.99,31.18,31.18v77.95c0,17.19-13.99,31.18-31.18,31.18h-31.18v-15.59Z"/>' +
     '<polygon class="rmb-m" points="139.61 61.65 139.61 139.61 124.02 139.61 124.02 77.24 108.43 77.24 108.43 139.61 92.83 139.61 92.83 77.24 77.24 77.24 77.24 139.61 61.65 139.61 61.65 61.65 139.61 61.65"/>' +
     '<g class="rmb-z"><rect x="81.5" y="78" width="13" height="45" rx="2.6"/><rect x="106.8" y="78" width="13" height="45" rx="2.6"/></g>' +
     '<circle class="rmb-w" cx="100.63" cy="100.63" r="19" fill="none" stroke-width="7" stroke-linecap="round" stroke-dasharray="80 200"/>' +
     '</svg>';
-  /* la barre qui se soulève sous le sigle : même blanc que la barre, épaules adoucies */
-  var BOSSE = '<svg class="rmb-o" viewBox="0 0 108 22" width="108" height="22" aria-hidden="true"><path d="M0 22C12 22 15 16 19 10C23 3 28 0 36 0H72C80 0 85 3 89 10C93 16 96 22 108 22z"/></svg>';
-
   var css = '' +
-    /* « en premier plan » : rien dans la page ne peut déplacer ni recouvrir la barre (d'où les !important) */
-    '.rmb{position:fixed!important;z-index:2147483000!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;width:auto!important;margin:0!important;height:calc(84px + env(safe-area-inset-bottom));display:block!important;opacity:1!important;transform:none!important;animation:none!important;pointer-events:none;font-family:Barlow,system-ui,sans-serif;text-align:left}' +
-    '.rmb-b{position:absolute;left:10px;right:10px;top:8px;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;align-items:center;border-radius:26px;background:rgba(255,255,255,.94);' +
-    '-webkit-backdrop-filter:blur(24px) saturate(1.4);backdrop-filter:blur(24px) saturate(1.4);box-shadow:0 10px 30px -14px rgba(20,18,24,.35),0 0 0 1px rgba(20,18,24,.04);pointer-events:auto}' +
-    '.rmb a{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;color:#9B969F;font-size:11.5px;font-weight:500;text-decoration:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;transition:color .2s}' +
-    '.rmb a.on{color:' + INK + ';font-weight:600}.rmb a.on .rmb-h{fill:currentColor}.rmb a:active{opacity:.6}' +
-    '.rmb a svg{display:block}.rmb-gap{flex:0 0 84px}' +
-    '.rmb-o{position:absolute;left:50%;top:-14px;margin-left:-54px;display:block;fill:rgba(255,255,255,.96);pointer-events:none}' +
-    '.rmb-p{position:absolute;left:50%;top:-6px;width:54px;height:54px;margin-left:-27px;border:0;padding:0;background:none;display:block;cursor:pointer;pointer-events:auto;--c:' + RED + ';' +
-    'transition:transform .25s cubic-bezier(.2,.8,.2,1);-webkit-tap-highlight-color:transparent}' +
-    '.rmb-p:active{transform:scale(.94)}.rmb-p svg{display:block;overflow:visible}' +
+    /* « en premier plan » : rien dans la page ne peut déplacer ni recouvrir la barre (d'où les !important).
+       Les variables sont le verre clair ; .sombre les remplace quand la page dessous est sombre. */
+    '.rmb{position:fixed!important;z-index:2147483000!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;width:auto!important;margin:0!important;height:calc(86px + env(safe-area-inset-bottom));display:block!important;opacity:1!important;transform:none!important;animation:none!important;pointer-events:none;font-family:Barlow,system-ui,sans-serif;text-align:left;' +
+    '--v1:rgba(255,255,255,.5);--v2:rgba(255,255,255,.3);--l1:rgba(255,255,255,.66);--l2:rgba(255,255,255,.14);--rf:rgba(255,255,255,.95);--bd:rgba(255,255,255,.5);--cr:rgba(20,18,24,.13);--fl:rgba(20,18,24,.09);--t:rgba(20,18,24,.62);--ta:' + INK + ';--pz:rgba(20,18,24,.08);--om:rgba(20,18,24,.3)}' +
+    '.rmb.sombre{--v1:rgba(58,55,66,.5);--v2:rgba(30,28,35,.42);--l1:rgba(86,82,96,.6);--l2:rgba(40,38,46,.46);--rf:rgba(255,255,255,.34);--bd:rgba(255,255,255,.13);--cr:rgba(0,0,0,.3);--fl:rgba(0,0,0,.35);--t:rgba(255,255,255,.64);--ta:#fff;--pz:rgba(255,255,255,.13);--om:rgba(0,0,0,.55)}' +
+    /* le bord de défilement : le contenu se floute peu à peu en passant sous la barre */
+    '.rmb-e{position:absolute;left:0;right:0;bottom:0;top:-20px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);-webkit-mask-image:linear-gradient(180deg,transparent,#000 64%);mask-image:linear-gradient(180deg,transparent,#000 64%)}' +
+    /* la capsule : son ombre (à part, le masque du verre la couperait), puis le verre, ouvert au centre */
+    '.rmb-s,.rmb-b,.rmb-c{position:absolute;left:12px;right:12px;top:13px;height:60px;border-radius:30px}' +
+    '.rmb-s{box-shadow:0 16px 32px -12px var(--om),0 2px 7px rgba(20,18,24,.08),0 0 0 .5px var(--fl);transition:box-shadow .35s}' +
+    '.rmb-b{display:flex;align-items:stretch;pointer-events:auto;background:linear-gradient(180deg,var(--v1),var(--v2));' +
+    '-webkit-backdrop-filter:blur(14px) saturate(1.8);backdrop-filter:blur(14px) saturate(1.8);' +
+    'box-shadow:inset 0 1px 0 var(--rf),inset 0 0 0 1px var(--bd),inset 0 14px 16px -13px var(--rf),inset 0 -14px 16px -13px var(--cr),inset 0 0 14px rgba(255,255,255,.12);' +
+    '-webkit-mask-image:radial-gradient(circle at 50% 50%,transparent 41px,#000 41.6px);mask-image:radial-gradient(circle at 50% 50%,transparent 41px,#000 41.6px);transition:background .35s,box-shadow .35s}' +
+    /* le reflet le long de l'ouverture, là où la barre épouse la lentille */
+    '.rmb-c{overflow:hidden;pointer-events:none}.rmb-c::before{content:"";position:absolute;left:50%;top:50%;width:85px;height:85px;margin:-42.5px 0 0 -42.5px;box-sizing:border-box;border-radius:50%;border:1px solid var(--bd);transition:border-color .35s}' +
+    '.rmb a{position:relative;z-index:0;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--t);font-size:11px;font-weight:500;line-height:1.15;text-decoration:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;transition:color .3s}' +
+    '.rmb a svg{display:block}.rmb a:active{opacity:.6}' +
+    /* l'onglet actif : une pastille de verre posée sous l'icône, sans trajet d'un onglet à l'autre */
+    '.rmb a::before{content:"";position:absolute;z-index:-1;inset:5px 4px;border-radius:25px;background:var(--pz);box-shadow:inset 0 1px 0 var(--bd);opacity:0;transition:opacity .25s}' +
+    '.rmb a.on{color:var(--ta);font-weight:600}.rmb a.on::before{opacity:1}.rmb a.on .rmb-h{fill:currentColor}' +
+    '.rmb-gap{flex:0 0 84px}' +
+    /* la lentille : le sigle, au centre de tout */
+    '.rmb-p{position:absolute;left:50%;top:6px;width:74px;height:74px;margin-left:-37px;border:0;padding:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;pointer-events:auto;--c:' + RED + ';' +
+    'background:radial-gradient(125% 125% at 30% 12%,var(--l1),var(--l2) 60%);-webkit-backdrop-filter:blur(10px) saturate(2);backdrop-filter:blur(10px) saturate(2);' +
+    'box-shadow:inset 0 1.5px 0 var(--rf),inset 0 0 0 1px var(--bd),inset 0 16px 18px -14px var(--rf),inset -6px -14px 18px -10px var(--cr),inset 0 0 14px rgba(255,255,255,.14),0 16px 30px -10px var(--om),0 3px 9px rgba(20,18,24,.12),0 0 0 .5px var(--fl);' +
+    'transition:transform .25s cubic-bezier(.2,.8,.2,1),background .35s,box-shadow .35s;-webkit-tap-highlight-color:transparent}' +
+    '.rmb-p:active{transform:scale(.95)}.rmb-p svg{display:block;overflow:visible}' +
     '.rmb-f,.rmb-m,.rmb-z{fill:var(--c);transition:fill .45s,opacity .3s}.rmb-w{stroke:var(--c);opacity:0;transform-origin:100.63px 100.63px}' +
     '.rmb-z{opacity:0}.rmb-p.on .rmb-m{opacity:0}.rmb-p.on .rmb-z{opacity:1}' +
     '.rmb-p.wait .rmb-m,.rmb-p.wait .rmb-z{opacity:0}.rmb-p.wait .rmb-w{opacity:1;animation:rmbs .8s linear infinite}' +
     '@keyframes rmbs{to{transform:rotate(360deg)}}' +
-    /* fenêtre de l'application : les pages de GoodBarber défilent avec elle, on leur garde la même place en bas */
-    (HOTE ? 'html.rmb-natif body{padding-bottom:' + PAD + '}' : PADCSS);
+    '@media (max-width:350px){.rmb a{font-size:10px;letter-spacing:-.01em}.rmb-s,.rmb-b,.rmb-c{left:8px;right:8px}}' +
+    /* réglage « Réduire la transparence » du téléphone : un verre presque plein */
+    '@media (prefers-reduced-transparency:reduce){.rmb{--v1:rgba(255,255,255,.95);--v2:rgba(255,255,255,.92);--l1:#fff;--l2:rgba(255,255,255,.94)}.rmb.sombre{--v1:rgba(44,42,50,.96);--v2:rgba(30,28,35,.95);--l1:rgba(70,66,78,.97);--l2:rgba(40,38,46,.96)}.rmb-e{display:none}}' +
+    /* fenêtre de l'application : les pages de GoodBarber défilent avec elle, on leur garde la même place en bas,
+       dans la couleur de la page (--rmb-fond) pour que le verre ne révèle pas une bande d'une autre teinte */
+    (HOTE ? 'html.rmb-natif body{padding-bottom:' + PAD + ';background-color:var(--rmb-fond)}' : PADCSS);
+  /* la couleur de fond de la fenêtre de l'application, relevée avant que la barre ne s'en mêle */
+  var FOND0 = '';
+  try { FOND0 = getComputedStyle(document.body).backgroundColor; document.documentElement.style.setProperty('--rmb-fond', FOND0); } catch (e) {}
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   /* où l'on est, dans la fenêtre de l'application : l'adresse de la page donne l'onglet */
@@ -105,7 +136,8 @@
       '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
       (t.k === 'accueil' ? IC.accueil.replace('<path', '<path class="rmb-h"') : IC[t.k]) + '</svg>' + t.t + '</a>';
   }
-  bar.innerHTML = BOSSE + '<div class="rmb-b">' + tab(TABS[0]) + tab(TABS[1]) + '<span class="rmb-gap"></span>' + tab(TABS[2]) + tab(TABS[3]) + '</div>' +
+  bar.innerHTML = '<i class="rmb-e"></i><i class="rmb-s"></i>' +
+    '<div class="rmb-b">' + tab(TABS[0]) + tab(TABS[1]) + '<span class="rmb-gap"></span>' + tab(TABS[2]) + tab(TABS[3]) + '</div><i class="rmb-c"></i>' +
     '<button class="rmb-p" type="button" aria-label="Écouter Radio Monaco">' + SIG + '</button>';
   document.body.appendChild(bar);
   var btn = bar.querySelector('.rmb-p'), liens = bar.querySelectorAll('a'), vu = null;
@@ -148,21 +180,58 @@
 
   /* la page affichée dans la fenêtre de l'application, quand c'est une page sur mesure (un cadre) */
   function cadres() { return document.querySelectorAll('#frame-container iframe, gb-iframe-container iframe'); }
-  if (HOTE) {
-    var veille = function () {
+
+  /* ——— Le verre s'adapte à ce qu'il recouvre ——— */
+  /* luminance d'une couleur opaque (0 noir, 1 blanc) ; null si elle est transparente */
+  function lum(c) {
+    var m = /rgba?\(([^)]+)\)/.exec(c || ''); if (!m) return null;
+    var p = m[1].split(/[\s,\/]+/).map(parseFloat);
+    if (p.length > 3 && p[3] < .55) return null;
+    return (0.2126 * p[0] + 0.7152 * p[1] + 0.0722 * p[2]) / 255;
+  }
+  /* la surface sous un point : le premier fond opaque en remontant depuis l'élément touché
+     (large : seulement une surface de page, pas une carte) */
+  function surface(doc, x, y, large) {
+    var w = doc.defaultView, el = doc.elementFromPoint(x, y), n = 0;
+    while (el && n++ < 60) {
+      var c = w.getComputedStyle(el).backgroundColor;
+      if (lum(c) !== null && (!large || el.getBoundingClientRect().width >= w.innerWidth * .9)) return { c: c, el: el };
+      el = el.parentElement;
+    }
+    return null;
+  }
+  /* clair sur une page claire, sombre sur une page sombre : on regarde la page juste au-dessus de la barre */
+  function teinte() {
+    var s = null, fs = HOTE ? cadres() : [], x = window.innerWidth * .3, y = bar.getBoundingClientRect().top - 6;
+    try {
+      if (fs.length) { var r = fs[0].getBoundingClientRect(); s = surface(fs[0].contentDocument, x - r.left, y - r.top); }
+      else s = surface(document, x, y);
+    } catch (e) {}
+    if (s) bar.classList.toggle('sombre', lum(s.c) < .4);
+  }
+  /* pages de GoodBarber : la place gardée sous la page prend la couleur de la page qui la précède */
+  function fondNatif() {
+    var s = null;
+    try { s = surface(document, window.innerWidth * .5, window.innerHeight - bar.offsetHeight - 26, true); } catch (e) {}
+    document.documentElement.style.setProperty('--rmb-fond', s && s.el !== document.body && s.el !== document.documentElement ? s.c : FOND0);
+  }
+  function veille() {
+    if (HOTE) {
       marque();
       var fs = cadres();
       document.documentElement.classList.toggle('rmb-natif', !fs.length);
-      /* les pages sur mesure qui ne chargent pas ce fichier (les lecteurs) reçoivent la même place en bas */
+      if (!fs.length) fondNatif();
+      /* les pages sur mesure qui ne chargent pas ce fichier reçoivent la même place en bas */
       for (var i = 0; i < fs.length; i++) {
         try { var d = fs[i].contentDocument;
           if (d && d.head && d.body && !d.getElementById('rmb-pad')) { var s = d.createElement('style'); s.id = 'rmb-pad'; s.textContent = PADCSS; d.head.appendChild(s); }
         } catch (e) {}
       }
-    };
-    window.addEventListener('popstate', function () { setTimeout(veille, 60); });
-    setInterval(veille, 400); veille();
+    }
+    teinte();
   }
+  if (HOTE) window.addEventListener('popstate', function () { setTimeout(veille, 60); });
+  setInterval(veille, 400); veille();
 
   /* les onglets : dans la fenêtre de l'application, navigation par son historique ; dans une page seule, de vrais liens */
   bar.addEventListener('click', function (e) {

@@ -12,11 +12,19 @@ Sources des sections « Custom code » de l'application (copiées dans le back-o
 
 Le site ne les sert pas : ils ne servent qu'à garder une trace et à recharger le code dans GoodBarber.
 
-## La barre du bas (`rm-site/public/app-barre.js`, 25 décembre)
+## La barre du bas (`rm-site/public/app-barre.js`)
 
-Une seule source, servie par le site : Accueil · Recherche · [sigle] · Jeux · Podcasts. Le sigle est le bouton de lecture
-(M rouge au repos, pause dans la couleur de la radio en lecture), sans fond, légèrement au-dessus de la barre qui se
-soulève sous lui.
+Une seule source, servie par le site : Accueil · Recherche · [sigle] · Jeux · Podcasts.
+
+**En Liquid Glass depuis le 26 décembre** (« Nous allons changer radicalement. Je veux que l'on prenne les
+caractéristiques du dernier iOS. Je veux que la barre soit en Liquid Glass. Avec le sigle au milieu qui est le centre
+de tout. »). Une capsule de verre flottante ; au centre, le sigle dans une lentille de verre plus grande que la barre,
+autour de laquelle la barre s'ouvre en deux arcs concentriques. Le verre est clair sur une page claire, sombre sur une
+page sombre (lecteurs, fiche d'un jeu) : la barre regarde le fond de la page juste au-dessus d'elle. Le contenu se
+floute peu à peu en passant dessous. Le sigle reste le bouton de lecture (M rouge au repos, pause dans la couleur de la
+radio). Non repris d'iOS : la barre qui se replie au défilement (elle doit rester visible partout) et la pastille qui
+glisse entre les onglets (refusée le 25 décembre). La version précédente (barre blanche, sigle sans fond posé
+au-dessus) est au commit `33dfa70`.
 
 - **Aperçu et version web** : les pages sont des cadres dans la fenêtre de l'application. La première page sur mesure
   qui charge le fichier installe la barre *dans cette fenêtre* ; elle y reste sur toutes les pages, y compris celles de

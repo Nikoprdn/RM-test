@@ -223,6 +223,16 @@ vitesse, le cœur liquide — de l'amusement, et on venait de nettoyer le site d
 
 ---
 
+## L'application (GoodBarber, TEST NICOLAS)
+
+Sources des pages sur mesure et notes de fonctionnement : `app/README.md`. **Direction donnée par Nicolas le
+26 décembre : « prendre les caractéristiques du dernier iOS »** — la barre du bas est en Liquid Glass, avec le sigle
+au centre, « le centre de tout » (`rm-site/public/app-barre.js`). Elle doit rester sur toutes les pages, au premier
+plan (consigne du 25 décembre) : pas de barre qui se replie au défilement. Les animations décoratives restent
+refusées (voir plus bas).
+
+---
+
 ## Le lecteur ne cache rien (consigne du 17 novembre)
 
 « Toujours veiller que le lecteur ne cache pas des contenus » et « calibrer toutes
