@@ -22,9 +22,16 @@ de tout. »). Une capsule de verre flottante ; au centre, le sigle dans une lent
 autour de laquelle la barre s'ouvre en deux arcs concentriques. Le verre est clair sur une page claire, sombre sur une
 page sombre (lecteurs, fiche d'un jeu) : la barre regarde le fond de la page juste au-dessus d'elle. Le contenu se
 floute peu à peu en passant dessous. Le sigle reste le bouton de lecture (M rouge au repos, pause dans la couleur de la
-radio). Non repris d'iOS : la barre qui se replie au défilement (elle doit rester visible partout) et la pastille qui
-glisse entre les onglets (refusée le 25 décembre). La version précédente (barre blanche, sigle sans fond posé
-au-dessus) est au commit `33dfa70`.
+radio). Non repris d'iOS : la barre qui se replie au défilement (elle doit rester visible partout). La version
+précédente (barre blanche, sigle sans fond posé au-dessus) est au commit `33dfa70`.
+
+Même jour, deuxième passe : la lentille prend « la même forme que le sigle » (carré arrondi concentrique, l'ouverture
+de la barre suit) ; « le choix des onglets se fait en glissant » — la pastille de l'onglet actif glisse par ses deux
+bords, passe derrière le sigle, et se laisse glisser au doigt le long de la barre (on y va en lâchant) ; la page
+change avec une transition (sortie puis entrée en fondu, léger pas dans le sens du trajet ; classes `rmb-sort`,
+`rmb-attend`, `rmb-entre` posées sur `<html>` de la fenêtre de l'application). Le glissé et la transition n'existent
+que là où la barre vit dans la fenêtre de l'application (aperçu, version web) : dans une page seule, chaque onglet
+reste un vrai lien.
 
 - **Aperçu et version web** : les pages sont des cadres dans la fenêtre de l'application. La première page sur mesure
   qui charge le fichier installe la barre *dans cette fenêtre* ; elle y reste sur toutes les pages, y compris celles de

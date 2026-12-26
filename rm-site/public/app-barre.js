@@ -6,15 +6,21 @@
      saturation relevée), avec un reflet sur son bord. Elle s'adapte à la page : claire sur une page claire, sombre
      sur une page sombre (les lecteurs, la fiche d'un jeu), comme le verre d'iOS.
    - Le sigle est une lentille de verre, plus grande que la barre, au centre. La barre s'ouvre autour d'elle : ses
-     deux moitiés se terminent en arc, concentriques à la lentille. C'est le bouton de lecture : sigle rouge complet
+     deux moitiés épousent sa forme. C'est le bouton de lecture : sigle rouge complet
      quand rien ne joue (il relance la dernière radio écoutée) ; en lecture, le cadre prend la couleur de la radio
      (rouge Monte-Carlo et Paris, orange 100 % Mix DJ, violet Night Mood) et porte la pause à la place du M ;
      pendant la connexion, un cercle qui tourne.
    - Sous la barre, le contenu se floute progressivement (le « bord de défilement » d'iOS).
    - Ce qu'on n'a PAS repris d'iOS 26 : la barre qui se replie au défilement. Critiquée, en partie abandonnée par
      Apple, et contraire à la consigne du 25 décembre : « il faut absolument que la barre reste sur toutes les
-     pages, en premier plan ». Pas non plus de pastille qui glisse d'un onglet à l'autre (refusée le 25 décembre) :
-     l'onglet actif a sa pastille de verre, posée, sans trajet.
+     pages, en premier plan ».
+   - Même jour, après avoir vu la barre : « Il faut que le choix des onglets se fasse en glissant, et affiche la page
+     de manière smooth avec une belle transition » et « la forme du bouton central : la même forme que le sigle ».
+     Donc : la pastille de verre de l'onglet actif glisse d'un onglet à l'autre (demandée cette fois par Nicolas ;
+     celle du 25 décembre avait été retirée avec le reste des animations), par ses deux bords, sans rebond, et
+     passe derrière le sigle ; on peut aussi la faire glisser au doigt le long de la barre et lâcher sur un onglet.
+     La page sort et entre en fondu, avec un léger déplacement dans le sens du trajet. La lentille centrale est un
+     carré arrondi, concentrique au sigle, et l'ouverture de la barre suit la même forme.
    Où vit la barre :
    - dans l'aperçu et la version web, les pages sont des cadres posés dans la fenêtre de l'application : la barre
      s'installe dans cette fenêtre, au-dessus de tout, une fois pour toutes. Elle reste donc sur les pages de
@@ -75,12 +81,14 @@
     '<g class="rmb-z"><rect x="81.5" y="78" width="13" height="45" rx="2.6"/><rect x="106.8" y="78" width="13" height="45" rx="2.6"/></g>' +
     '<circle class="rmb-w" cx="100.63" cy="100.63" r="19" fill="none" stroke-width="7" stroke-linecap="round" stroke-dasharray="80 200"/>' +
     '</svg>';
+  /* l'ouverture de la barre autour du sigle : un carré arrondi de 77 px (la lentille de 68 px + 4,5 px de jour) */
+  var TROU = 'url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2777%27 height=%2777%27%3E%3Crect width=%2777%27 height=%2777%27 rx=%2726.5%27/%3E%3C/svg%3E")';
   var css = '' +
     /* « en premier plan » : rien dans la page ne peut déplacer ni recouvrir la barre (d'où les !important).
        Les variables sont le verre clair ; .sombre les remplace quand la page dessous est sombre. */
     '.rmb{position:fixed!important;z-index:2147483000!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;width:auto!important;margin:0!important;height:calc(86px + env(safe-area-inset-bottom));display:block!important;opacity:1!important;transform:none!important;animation:none!important;pointer-events:none;font-family:Barlow,system-ui,sans-serif;text-align:left;' +
-    '--v1:rgba(255,255,255,.5);--v2:rgba(255,255,255,.3);--l1:rgba(255,255,255,.66);--l2:rgba(255,255,255,.14);--rf:rgba(255,255,255,.95);--bd:rgba(255,255,255,.5);--cr:rgba(20,18,24,.13);--fl:rgba(20,18,24,.09);--t:rgba(20,18,24,.62);--ta:' + INK + ';--pz:rgba(20,18,24,.08);--om:rgba(20,18,24,.3)}' +
-    '.rmb.sombre{--v1:rgba(58,55,66,.5);--v2:rgba(30,28,35,.42);--l1:rgba(86,82,96,.6);--l2:rgba(40,38,46,.46);--rf:rgba(255,255,255,.34);--bd:rgba(255,255,255,.13);--cr:rgba(0,0,0,.3);--fl:rgba(0,0,0,.35);--t:rgba(255,255,255,.64);--ta:#fff;--pz:rgba(255,255,255,.13);--om:rgba(0,0,0,.55)}' +
+    '--v1:rgba(255,255,255,.5);--v2:rgba(255,255,255,.3);--l1:rgba(255,255,255,.66);--l2:rgba(255,255,255,.14);--rf:rgba(255,255,255,.95);--bd:rgba(255,255,255,.5);--cr:rgba(20,18,24,.13);--fl:rgba(20,18,24,.09);--t:rgba(20,18,24,.62);--ta:' + INK + ';--pz:rgba(20,18,24,.08);--pg:rgba(255,255,255,.6);--om:rgba(20,18,24,.3)}' +
+    '.rmb.sombre{--v1:rgba(58,55,66,.5);--v2:rgba(30,28,35,.42);--l1:rgba(86,82,96,.6);--l2:rgba(40,38,46,.46);--rf:rgba(255,255,255,.34);--bd:rgba(255,255,255,.13);--cr:rgba(0,0,0,.3);--fl:rgba(0,0,0,.35);--t:rgba(255,255,255,.64);--ta:#fff;--pz:rgba(255,255,255,.13);--pg:rgba(255,255,255,.22);--om:rgba(0,0,0,.55)}' +
     /* le bord de défilement : le contenu se floute peu à peu en passant sous la barre */
     '.rmb-e{position:absolute;left:0;right:0;bottom:0;top:-20px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);-webkit-mask-image:linear-gradient(180deg,transparent,#000 64%);mask-image:linear-gradient(180deg,transparent,#000 64%)}' +
     /* la capsule : son ombre (à part, le masque du verre la couperait), puis le verre, ouvert au centre */
@@ -89,17 +97,23 @@
     '.rmb-b{display:flex;align-items:stretch;pointer-events:auto;background:linear-gradient(180deg,var(--v1),var(--v2));' +
     '-webkit-backdrop-filter:blur(14px) saturate(1.8);backdrop-filter:blur(14px) saturate(1.8);' +
     'box-shadow:inset 0 1px 0 var(--rf),inset 0 0 0 1px var(--bd),inset 0 14px 16px -13px var(--rf),inset 0 -14px 16px -13px var(--cr),inset 0 0 14px rgba(255,255,255,.12);' +
-    '-webkit-mask-image:radial-gradient(circle at 50% 50%,transparent 41px,#000 41.6px);mask-image:radial-gradient(circle at 50% 50%,transparent 41px,#000 41.6px);transition:background .35s,box-shadow .35s}' +
+    /* l'ouverture : un carré arrondi, la forme du sigle, retiré du verre */
+    '-webkit-mask-image:' + TROU + ',linear-gradient(#000,#000);-webkit-mask-size:77px 77px,100% 100%;-webkit-mask-position:50% 50%,0 0;-webkit-mask-repeat:no-repeat;-webkit-mask-composite:xor;' +
+    'mask-image:' + TROU + ',linear-gradient(#000,#000);mask-size:77px 77px,100% 100%;mask-position:50% 50%,0 0;mask-repeat:no-repeat;mask-composite:exclude;transition:background .35s,box-shadow .35s' + (HOTE ? ';touch-action:none' : '') + '}' +
     /* le reflet le long de l'ouverture, là où la barre épouse la lentille */
-    '.rmb-c{overflow:hidden;pointer-events:none}.rmb-c::before{content:"";position:absolute;left:50%;top:50%;width:85px;height:85px;margin:-42.5px 0 0 -42.5px;box-sizing:border-box;border-radius:50%;border:1px solid var(--bd);transition:border-color .35s}' +
-    '.rmb a{position:relative;z-index:0;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--t);font-size:11px;font-weight:500;line-height:1.15;text-decoration:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;transition:color .3s}' +
-    '.rmb a svg{display:block}.rmb a:active{opacity:.6}' +
-    /* l'onglet actif : une pastille de verre posée sous l'icône, sans trajet d'un onglet à l'autre */
-    '.rmb a::before{content:"";position:absolute;z-index:-1;inset:5px 4px;border-radius:25px;background:var(--pz);box-shadow:inset 0 1px 0 var(--bd);opacity:0;transition:opacity .25s}' +
-    '.rmb a.on{color:var(--ta);font-weight:600}.rmb a.on::before{opacity:1}.rmb a.on .rmb-h{fill:currentColor}' +
-    '.rmb-gap{flex:0 0 84px}' +
-    /* la lentille : le sigle, au centre de tout */
-    '.rmb-p{position:absolute;left:50%;top:6px;width:74px;height:74px;margin-left:-37px;border:0;padding:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;pointer-events:auto;--c:' + RED + ';' +
+    '.rmb-c{overflow:hidden;pointer-events:none}.rmb-c::before{content:"";position:absolute;left:50%;top:50%;width:79px;height:79px;margin:-39.5px 0 0 -39.5px;box-sizing:border-box;border-radius:27.5px;border:1px solid var(--bd);transition:border-color .35s}' +
+    '.rmb a{position:relative;z-index:1;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--t);font-size:11px;font-weight:500;line-height:1.15;text-decoration:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;transition:color .3s}' +
+    '.rmb a svg{display:block}.rmb a:active{opacity:.6}.rmb.glisse a:active{opacity:1}.rmb a,.rmb-p{-webkit-user-select:none;user-select:none;-webkit-user-drag:none}' +
+    /* l'onglet actif : une pastille de verre, qui glisse d'un onglet à l'autre (posée par pose(), plus bas) ;
+       tenue au doigt, elle devient une petite lentille */
+    '.rmb-g{position:absolute;z-index:0;top:5px;bottom:5px;left:4px;border-radius:27px;background:var(--pz);box-shadow:inset 0 1px 0 var(--bd);opacity:0;pointer-events:none}' +
+    '.rmb.glisse .rmb-g{top:3px;bottom:3px;background:var(--pg);box-shadow:inset 0 1px 0 var(--rf),inset 0 0 0 1px var(--bd),0 5px 14px -6px var(--om)}' +
+    '.rmb a.on{color:var(--ta);font-weight:600}.rmb a.on .rmb-h{fill:currentColor}' +
+    '.rmb.glisse a{color:var(--t);font-weight:500}.rmb.glisse a .rmb-h{fill:none}.rmb.glisse a.vise{color:var(--ta);font-weight:600}.rmb.glisse a.vise .rmb-h{fill:currentColor}' +
+    '.rmb-gap{flex:0 0 77px}' +
+    /* la lentille : le sigle, au centre de tout. Même forme que lui : un carré arrondi, concentrique
+       (rayon du sigle 9,3 px + 13 px de marge) */
+    '.rmb-p{position:absolute;left:50%;top:9px;width:68px;height:68px;margin-left:-34px;border:0;padding:0;border-radius:22px;display:grid;place-items:center;cursor:pointer;pointer-events:auto;--c:' + RED + ';' +
     'background:radial-gradient(125% 125% at 30% 12%,var(--l1),var(--l2) 60%);-webkit-backdrop-filter:blur(10px) saturate(2);backdrop-filter:blur(10px) saturate(2);' +
     'box-shadow:inset 0 1.5px 0 var(--rf),inset 0 0 0 1px var(--bd),inset 0 16px 18px -14px var(--rf),inset -6px -14px 18px -10px var(--cr),inset 0 0 14px rgba(255,255,255,.14),0 16px 30px -10px var(--om),0 3px 9px rgba(20,18,24,.12),0 0 0 .5px var(--fl);' +
     'transition:transform .25s cubic-bezier(.2,.8,.2,1),background .35s,box-shadow .35s;-webkit-tap-highlight-color:transparent}' +
@@ -113,7 +127,12 @@
     '@media (prefers-reduced-transparency:reduce){.rmb{--v1:rgba(255,255,255,.95);--v2:rgba(255,255,255,.92);--l1:#fff;--l2:rgba(255,255,255,.94)}.rmb.sombre{--v1:rgba(44,42,50,.96);--v2:rgba(30,28,35,.95);--l1:rgba(70,66,78,.97);--l2:rgba(40,38,46,.96)}.rmb-e{display:none}}' +
     /* fenêtre de l'application : les pages de GoodBarber défilent avec elle, on leur garde la même place en bas,
        dans la couleur de la page (--rmb-fond) pour que le verre ne révèle pas une bande d'une autre teinte */
-    (HOTE ? 'html.rmb-natif body{padding-bottom:' + PAD + ';background-color:var(--rmb-fond)!important}' : PADCSS);   /* !important : GoodBarber pose sa couleur en ligne sur le body */
+    (HOTE ? 'html.rmb-natif body{padding-bottom:' + PAD + ';background-color:var(--rmb-fond)!important}' +
+      /* changement d'onglet : la page sort, puis la suivante entre, en fondu et d'un léger pas dans le sens du trajet */
+      'html.rmb-sort .tbgl-main,html.rmb-attend .tbgl-main{opacity:0;transform:translate3d(var(--rmb-dx,0),0,0)}html.rmb-sort .tbgl-header,html.rmb-attend .tbgl-header{opacity:0}' +
+      'html.rmb-sort .tbgl-main,html.rmb-sort .tbgl-header{transition:opacity .16s ease-in,transform .16s ease-in}html.rmb-attend .tbgl-main,html.rmb-attend .tbgl-header{transition:none}' +
+      'html.rmb-entre .tbgl-main,html.rmb-entre .tbgl-header{transition:opacity .42s ease-out,transform .52s cubic-bezier(.2,.75,.25,1)}'
+      : PADCSS);   /* !important : GoodBarber pose sa couleur en ligne sur le body */
   /* la couleur de fond de la fenêtre de l'application, relevée avant que la barre ne s'en mêle */
   var FOND0 = '';
   try { FOND0 = getComputedStyle(document.body).backgroundColor; document.documentElement.style.setProperty('--rmb-fond', FOND0); } catch (e) {}
@@ -132,23 +151,41 @@
   function link(sec) { return 'testnicolas://#!section=' + sec; }
   var bar = document.createElement('nav'); bar.className = 'rmb'; bar.setAttribute('aria-label', 'Navigation');
   function tab(t) {
-    return '<a href="' + link(t.sec) + '" data-k="' + t.k + '" data-slug="' + t.slug + '">' +
+    return '<a href="' + link(t.sec) + '" data-k="' + t.k + '" data-slug="' + t.slug + '" draggable="false">' +
       '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
       (t.k === 'accueil' ? IC.accueil.replace('<path', '<path class="rmb-h"') : IC[t.k]) + '</svg>' + t.t + '</a>';
   }
   bar.innerHTML = '<i class="rmb-e"></i><i class="rmb-s"></i>' +
-    '<div class="rmb-b">' + tab(TABS[0]) + tab(TABS[1]) + '<span class="rmb-gap"></span>' + tab(TABS[2]) + tab(TABS[3]) + '</div><i class="rmb-c"></i>' +
+    '<div class="rmb-b"><i class="rmb-g"></i>' + tab(TABS[0]) + tab(TABS[1]) + '<span class="rmb-gap"></span>' + tab(TABS[2]) + tab(TABS[3]) + '</div><i class="rmb-c"></i>' +
     '<button class="rmb-p" type="button" aria-label="Écouter Radio Monaco">' + SIG + '</button>';
   document.body.appendChild(bar);
-  var btn = bar.querySelector('.rmb-p'), liens = bar.querySelectorAll('a'), vu = null;
-  function marque() {
-    var k = onglet(); if (k === vu) return; vu = k;
+  var btn = bar.querySelector('.rmb-p'), liens = bar.querySelectorAll('a'), barB = bar.querySelector('.rmb-b'), g = bar.querySelector('.rmb-g'), vu = null;
+  var DOUX = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches), E = 'cubic-bezier(.3,.65,.2,1)';
+  var cible = '', cibleT = 0, fin = 0;      /* l'onglet qu'on vient de choisir, le temps que la page suive ; fin d'un glissé */
+  function lien(k) { for (var i = 0; i < liens.length; i++) if (liens[i].getAttribute('data-k') === k) return liens[i]; return null; }
+  function rang(k) { for (var i = 0; i < TABS.length; i++) if (TABS[i].k === k) return i; return -1; }
+  /* la pastille de l'onglet actif. Elle glisse par ses deux bords : celui qui mène devance celui qui suit (comme le
+     trait du menu du site), elle s'étire en route puis se repose — sans rebond. net : posée sans trajet. */
+  function pose(k, net) {
+    var a = lien(k);
+    if (!a) { g.style.transition = 'opacity .25s'; g.style.opacity = 0; return; }
+    var L = a.offsetLeft + 4, R = barB.clientWidth - a.offsetLeft - a.offsetWidth + 4, d = parseFloat(g.style.left), cache = g.style.opacity !== '1';
+    if (net || !DOUX || isNaN(d)) g.style.transition = 'none';
+    else if (cache) g.style.transition = 'opacity .25s';
+    else g.style.transition = (L >= d ? 'right .34s ' + E + ',left .54s ' + E : 'left .34s ' + E + ',right .54s ' + E) + ',top .2s,bottom .2s,opacity .25s';
+    g.style.left = L + 'px'; g.style.right = R + 'px'; g.style.opacity = 1;
+  }
+  function marque(force) {
+    if (cible && (onglet() === cible || Date.now() > cibleT)) cible = '';
+    var k = cible || onglet(); if (k === vu && !force) return; vu = k;
     for (var i = 0; i < liens.length; i++) {
       var on = liens[i].getAttribute('data-k') === k; liens[i].classList.toggle('on', on);
       if (on) liens[i].setAttribute('aria-current', 'page'); else liens[i].removeAttribute('aria-current');
     }
+    pose(k, force === 'net');
   }
-  marque();
+  marque('net');
+  window.addEventListener('resize', function () { marque('net'); });
 
   /* le son est partagé avec l'accueil et les lecteurs (__rmAudio, __rmRadio, dans cette fenêtre) */
   var au = H.__rmAudio;
@@ -233,18 +270,89 @@
   if (HOTE) window.addEventListener('popstate', function () { setTimeout(veille, 60); });
   setInterval(veille, 400); veille();
 
-  /* les onglets : dans la fenêtre de l'application, navigation par son historique ; dans une page seule, de vrais liens */
+  /* ——— Les onglets ——— */
+  function remonte() {
+    var fs = HOTE ? cadres() : [];
+    try { (fs.length ? fs[0].contentWindow : window).scrollTo({ top: 0, behavior: 'smooth' }); } catch (err) {}
+  }
+  /* fenêtre de l'application : la page change par son historique, avec une transition.
+     La page en place sort (fondu, léger pas à l'opposé du trajet) ; la suivante attend, cachée, d'être prête ;
+     puis elle entre (fondu, léger pas dans le sens du trajet). Ni flou ni recul : refusés le 25 décembre. */
+  var tour = 0;
+  function passe(slug, dir) {
+    var R = document.documentElement, n = ++tour, d0 = null;
+    try { var f0 = cadres()[0]; d0 = f0 && f0.contentDocument; } catch (e) {}
+    function etat(c) { R.classList.remove('rmb-sort', 'rmb-attend', 'rmb-entre'); if (c) R.classList.add(c); }
+    function pousse() { try { history.pushState({}, '', BASE + slug); window.dispatchEvent(new PopStateEvent('popstate', { state: {} })); } catch (e) {} }
+    if (!DOUX) { etat(''); pousse(); return; }
+    R.style.setProperty('--rmb-dx', (-dir * 14) + 'px'); etat('rmb-sort');
+    setTimeout(function () {
+      if (n !== tour) return;
+      R.style.setProperty('--rmb-dx', (dir * 22) + 'px'); etat('rmb-attend'); pousse();
+      var t0 = Date.now();
+      (function guette() {
+        if (n !== tour) return;
+        var ok = false, dt = Date.now() - t0;
+        try {
+          var f = cadres()[0];
+          if (f) { var d = f.contentDocument; ok = !!d && d !== d0 && d.readyState !== 'loading' && !!d.body && d.body.children.length > 0; }
+          else { var mc = document.querySelector('.tbgl-main-content'); ok = !!(mc && mc.children.length); }
+        } catch (e) { ok = true; }
+        if ((ok && dt > 90) || dt > 1100) {
+          void document.body.offsetWidth; etat('rmb-entre');
+          setTimeout(function () { if (n === tour) etat(''); }, 580);
+        } else setTimeout(guette, 40);
+      })();
+    }, 170);
+  }
+  function va(k, touche) {
+    var a = lien(k); if (!a) return;
+    if (k === (cible || onglet())) { marque(true); if (touche) remonte(); return; }
+    var de = rang(vu), vers = rang(k), dir = de < 0 ? 0 : (vers > de ? 1 : -1);
+    cible = k; cibleT = Date.now() + 2500; marque();
+    passe(a.getAttribute('data-slug'), dir);
+  }
+  /* un toucher : dans la fenêtre de l'application, on y va ; dans une page seule, le vrai lien fait le travail */
   bar.addEventListener('click', function (e) {
     var a = e.target.closest('a'); if (!a) return;
-    if (a.classList.contains('on')) {
-      e.preventDefault();
-      var fs = HOTE ? cadres() : [];
-      try { (fs.length ? fs[0].contentWindow : window).scrollTo({ top: 0, behavior: 'smooth' }); } catch (err) {}
-      return;
-    }
-    if (!HOTE) return;
-    e.preventDefault();
-    try { history.pushState({}, '', BASE + a.getAttribute('data-slug'));
-      window.dispatchEvent(new PopStateEvent('popstate', { state: {} })); } catch (err) {}
+    if (Date.now() - fin < 400) { e.preventDefault(); return; }        /* la fin d'un glissé, déjà traitée */
+    if (!HOTE) { if (a.classList.contains('on')) { e.preventDefault(); remonte(); } return; }
+    e.preventDefault(); va(a.getAttribute('data-k'), true);
   });
+  /* le choix en glissant (fenêtre de l'application) : la pastille suit le doigt le long de la barre,
+     l'onglet survolé s'allume, et on y va en lâchant */
+  if (HOTE) {
+    var gl = null;
+    var pres = function (x) {
+      var m = null, dm = 1e9;
+      for (var i = 0; i < liens.length; i++) { var d = Math.abs(liens[i].offsetLeft + liens[i].offsetWidth / 2 - x); if (d < dm) { dm = d; m = liens[i]; } }
+      return m;
+    };
+    var suit = function (x) {
+      var r = barB.getBoundingClientRect(), w = liens[0].offsetWidth - 8, c = Math.max(w / 2 + 4, Math.min(r.width - w / 2 - 4, x - r.left));
+      g.style.transition = 'top .2s,bottom .2s,opacity .2s'; g.style.left = (c - w / 2) + 'px'; g.style.right = (r.width - c - w / 2) + 'px'; g.style.opacity = 1;
+      var a = pres(c); for (var i = 0; i < liens.length; i++) liens[i].classList.toggle('vise', liens[i] === a);
+      return a;
+    };
+    var lache = function (e, annule) {
+      if (!gl || e.pointerId !== gl.id) return;
+      var s = gl; gl = null; if (!s.bouge) return;
+      fin = Date.now(); bar.classList.remove('glisse');
+      for (var i = 0; i < liens.length; i++) liens[i].classList.remove('vise');
+      if (annule || !s.a) { marque(true); return; }
+      va(s.a.getAttribute('data-k'), false);
+    };
+    barB.addEventListener('pointerdown', function (e) { if (!e.button) gl = { id: e.pointerId, x0: e.clientX, bouge: false, a: null }; });
+    barB.addEventListener('pointermove', function (e) {
+      if (!gl || e.pointerId !== gl.id) return;
+      if (!gl.bouge) {
+        if (Math.abs(e.clientX - gl.x0) < 8) return;
+        gl.bouge = true; bar.classList.add('glisse'); try { barB.setPointerCapture(e.pointerId); } catch (err) {}
+      }
+      gl.a = suit(e.clientX); e.preventDefault();
+    });
+    barB.addEventListener('dragstart', function (e) { e.preventDefault(); });      /* à la souris, un lien se laisserait emporter */
+    barB.addEventListener('pointerup', function (e) { lache(e, false); });
+    barB.addEventListener('pointercancel', function (e) { lache(e, true); });
+  }
 })();

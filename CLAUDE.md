@@ -228,8 +228,11 @@ vitesse, le cœur liquide — de l'amusement, et on venait de nettoyer le site d
 Sources des pages sur mesure et notes de fonctionnement : `app/README.md`. **Direction donnée par Nicolas le
 26 décembre : « prendre les caractéristiques du dernier iOS »** — la barre du bas est en Liquid Glass, avec le sigle
 au centre, « le centre de tout » (`rm-site/public/app-barre.js`). Elle doit rester sur toutes les pages, au premier
-plan (consigne du 25 décembre) : pas de barre qui se replie au défilement. Les animations décoratives restent
-refusées (voir plus bas).
+plan (consigne du 25 décembre) : pas de barre qui se replie au défilement. Le bouton central a « la même forme que
+le sigle » (carré arrondi, concentrique). Demandé le même jour : « le choix des onglets se fait en glissant, et
+affiche la page de manière smooth avec une belle transition » — la pastille de verre glisse d'un onglet à l'autre
+(et se laisse glisser au doigt), la page sort et entre en fondu avec un léger pas de côté. Sobre : ni rebond, ni
+flou, ni recul. Les autres animations décoratives restent refusées (voir plus bas).
 
 ---
 
@@ -373,6 +376,8 @@ mosaïque de pochettes en fond, bascule par onglets.
   au départ, pastille de la barre du bas qui glisse d'un onglet à l'autre, icône qui saute, halo
   qui respire et arc d'attente autour du bouton central, pochette du lecteur qui recule en pause.
   Mis en ligne puis « Je n'aime pas du tout », tout retiré. La barre du bas elle-même est gardée.
+  Le 26 décembre, Nicolas a lui-même redemandé la pastille qui glisse et une transition de page, avec la barre en
+  Liquid Glass (voir « L'application ») : ces deux-là sont revenues, en version sobre. Le reste demeure refusé.
 
 - Une page Podcasts en **chapitrage** (une émission ouverte séquence par
   séquence) et en **arborescence** (les 20 rendez-vous classés en branches).
