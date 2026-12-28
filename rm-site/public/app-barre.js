@@ -339,23 +339,25 @@
   var ici = HOTE ? lieu(location.pathname) : null;
   var VUES = HOTE && DOUX && typeof document.startViewTransition === 'function';
   var enVue = null, lacheVue = null, tour = 0, serie = 0;
-  /* la page en place, pour reconnaître ensuite que la suivante l'a remplacée */
+  /* la page en place, pour reconnaître ensuite que la suivante l'a remplacée : le composant que l'application
+     pose sous #main-outlet-container (elle le remplace à chaque changement de page) */
+  function composant() { var o = document.getElementById('main-outlet-container'); return o ? o.lastElementChild : document.querySelector('.tbgl-main-content'); }
   function releve() {
-    var o = { doc: null, mc: document.querySelector('.tbgl-main-content'), chemin: location.pathname };
+    var o = { doc: null, comp: composant(), chemin: location.pathname };
     try { var f = cadres()[0]; o.doc = f ? f.contentDocument : null; } catch (e) {}
-    o.enfant = o.mc ? o.mc.firstElementChild : null;
+    o.enfant = o.comp ? o.comp.firstElementChild : null;
     return o;
   }
-  /* la page suivante est-elle là ? Un autre cadre, chargé ; ou un autre contenu de GoodBarber. On n'attend pas
-     indéfiniment : 1,1 s au plus, et moins encore si rien ne bouge (un retour qui ne mène nulle part). */
+  /* la page suivante est-elle là ? Le composant a changé, et, si c'est une page sur mesure, son cadre est chargé.
+     On n'attend pas indéfiniment : 1,1 s au plus, et moins encore si rien ne bouge (un retour qui ne mène nulle part). */
   function guette(av, alors) {
     var t0 = Date.now(), n = ++tour;
     (function essai() {
       var ok = false, dt = Date.now() - t0, bouge = location.pathname !== av.chemin;
       try {
-        var f = cadres()[0];
-        if (f) { var d = f.contentDocument; ok = !!d && d !== av.doc && d.readyState !== 'loading' && !!d.body && d.body.children.length > 0; }
-        else { var mc = document.querySelector('.tbgl-main-content'); ok = !!mc && mc.children.length > 0 && (!!av.doc || mc !== av.mc || mc.firstElementChild !== av.enfant); }
+        var c = composant(), f = cadres()[0], d = f ? f.contentDocument : null;
+        ok = !!c && (c !== av.comp || c.firstElementChild !== av.enfant) &&
+          (!f || !d || (d !== av.doc && d.readyState !== 'loading' && !!d.body && d.body.children.length > 0));
       } catch (e) { ok = true; }
       if ((ok && dt > 60) || dt > 1100 || (!bouge && dt > 320) || n !== tour) alors(); else setTimeout(essai, 30);
     })();
