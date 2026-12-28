@@ -58,6 +58,21 @@
       H.__rmBarreHote = 1;
       var sc = H.document.createElement('script'); sc.src = SRC; sc.setAttribute('data-host', '1'); H.document.head.appendChild(sc);
     }
+    /* Un lien vers une section (<a href="testnicolas://#!section=…">) : c'est GoodBarber qui l'ouvre, en écoutant le
+       clic sur la fenêtre de cette page. On retient le clic avant lui, la fenêtre de l'application prend l'image de
+       la page en place, puis on rejoue le clic : les pages défilent au lieu de se couper. */
+    if (!window.__rmbLiens) {
+      window.__rmbLiens = 1;
+      window.addEventListener('click', function (e) {
+        if (window.__rmbRejoue || e.isTrusted === false || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
+        var a = e.target && e.target.closest ? e.target.closest('a[href^="testnicolas:"]') : null, f = null;
+        if (!a) return;
+        try { f = H.__rmbEnchaine; } catch (err) {}
+        if (typeof f !== 'function') return;                       /* pas de défilement possible : GoodBarber fait comme d'habitude */
+        e.preventDefault(); e.stopImmediatePropagation();
+        f(function () { window.__rmbRejoue = 1; try { a.click(); } finally { window.__rmbRejoue = 0; } }, a.getAttribute('data-slug') || '');
+      }, true);
+    }
     return;
   }
 
@@ -346,8 +361,9 @@
     })();
   }
   /* fait : ce qui change la page (l'historique, puis l'application qui suit). s : le sens. */
-  function enchaine(fait, s) {
+  function enchaine(fait, s, dejaLa) {
     var R = document.documentElement, av = releve(), parti = false, moi = ++serie;
+    if (dejaLa) av.chemin = '';                                    /* l'adresse a déjà changé : ne pas conclure que rien ne bouge */
     function part() { if (parti) return; parti = true; try { fait(); } catch (e) {} }
     function range() { R.classList.remove('rmb-vt', 'rmb-s-d', 'rmb-s-g', 'rmb-s-av', 'rmb-s-ar', 'rmb-s-f'); bar.classList.remove('dense'); ici = lieu(location.pathname); }
     if (lacheVue) { try { lacheVue(); } catch (e) {} }             /* un passage était en cours : on l'abrège */
@@ -409,14 +425,40 @@
           var vers = lieu(location.pathname), de = ici || vers;
           if (vers.p !== de.p) {
             var etat = ev.state;
-            enchaine(function () { var e2 = new PopStateEvent('popstate', { state: etat }); e2.rmb = 1; envoi.call(window, e2); }, sens(de, vers, false));
+            enchaine(function () { var e2 = new PopStateEvent('popstate', { state: etat }); e2.rmb = 1; envoi.call(window, e2); }, sens(de, vers, false), true);
             return true;
           }
         }
       } catch (e) {}
       return envoi.apply(window, arguments);
     };
-    /* le retour en arrière demandé par l'application (la flèche de l'en-tête) */
+    /* Ce que GoodBarber ouvre de lui-même : sa flèche de retour, et les liens de ses pages (un article depuis une
+       liste). L'application change la page dans la foulée du clic, sans rien qui se laisse retenir — sauf le clic
+       lui-même : on le retient, on prend l'image de la page en place, puis on le rejoue. */
+    var rejoue = false;
+    document.addEventListener('click', function (e) {
+      if (rejoue || enVue || e.isTrusted === false || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      var t = e.target; if (!t || !t.closest || t.closest('.rmb')) return;
+      var dos = t.closest('gb-navbar-back-button'), a = dos ? null : t.closest('a[href]'), s = 'ar';
+      if (!dos) {
+        if (!a || (a.target && a.target !== '_self') || t.closest('button,[role=button],input,select,textarea,label')) return;
+        var u; try { u = new URL(a.href, location.href); } catch (err) { return; }
+        if (u.origin !== location.origin || u.pathname.indexOf(BASE) !== 0) return;
+        var vers = lieu(u.pathname), de = lieu(location.pathname);
+        if (vers.p === de.p) return;
+        s = sens(de, vers, false);
+      }
+      var el = dos ? (t.closest('button') || dos) : a;
+      e.preventDefault(); e.stopImmediatePropagation();
+      enchaine(function () { rejoue = true; try { el.click(); } finally { rejoue = false; } }, s);
+    }, true);
+    /* l'entrée offerte à nos pages (voir plus haut : leurs liens vers une section) */
+    window.__rmbEnchaine = function (fait, slug) {
+      var de = lieu(location.pathname), s = 'av';
+      if (slug) { var vers = lieu(BASE + slug); if (vers.p === de.p) { fait(); return; } s = sens(de, vers, false); }
+      enchaine(fait, s);
+    };
+    /* le retour en arrière demandé par un script (history.back) */
     var recule = history.back, saute = history.go;
     history.back = function () { if (enVue) return recule.call(history); enchaine(function () { recule.call(history); }, 'ar'); };
     history.go = function (n) { if (n !== -1 || enVue) return saute.apply(history, arguments); enchaine(function () { saute.call(history, -1); }, 'ar'); };

@@ -38,17 +38,23 @@ les transitions de vue du navigateur (`document.startViewTransition`, dans la fe
 la page en place reste affichée jusqu'à ce que la suivante soit prête, puis elles se poussent (`rmb-s-d` / `rmb-s-g`
 entre onglets, `rmb-s-av` en entrant dans une page, `rmb-s-ar` au retour, `rmb-s-f` simple fondu) ; la barre a son
 propre calque (`view-transition-name`), et son verre se densifie le temps du passage (`.rmb.dense`), parce que
-l'image que le navigateur prend d'elle n'a pas le flou de ce qui est derrière. Ce qui est pris en charge :
-- les onglets de la barre ;
-- les liens de nos pages : elles changent l'adresse puis envoient un `popstate` à l'application — cet envoi
-  (`window.dispatchEvent`) est retenu le temps de prendre l'image, puis refait. Écouter l'événement ne suffit pas :
-  l'application l'écoute avant nous ;
-- le retour demandé par l'application (`history.back()`, `history.go(-1)`), enveloppés de la même façon ;
-- le reste (une page que GoodBarber ouvre d'elle-même, un article depuis une liste) ne se laisse pas précéder :
-  l'arrivée de la nouvelle page est seulement adoucie (`rmb-a-av` / `rmb-a-ar` / `rmb-a-f`, posées quand le
-  contenu de `#main-outlet-container` change).
-Sans transitions de vue (vieux navigateur), il reste le fondu. **Vérifié en rendu local seulement le 28 décembre**
-(session GoodBarber expirée dans Chrome) : à revoir dans l'aperçu, en particulier la flèche de retour de GoodBarber.
+l'image que le navigateur prend d'elle n'a pas le flou de ce qui est derrière. Pour que l'image de la page en place soit prise *avant* que la page change, il faut retenir ce qui déclenche le
+changement. Constats faits dans l'aperçu le 28 décembre :
+- **les onglets de la barre** : c'est nous qui changeons l'adresse et prévenons l'application ;
+- **les liens de nos pages** (`<a href="testnicolas://#!section=…">`) : GoodBarber les ouvre lui-même. Son script
+  `GBJSTK.js`, présent dans chaque page sur mesure, écoute les clics sur la fenêtre de la page et envoie l'adresse du
+  lien à l'application (`postMessage`), qui change de page aussitôt. La page (son exemplaire de `app-barre.js`) retient
+  donc le clic en phase de capture, la fenêtre de l'application prend l'image (`__rmbEnchaine`), puis le clic est rejoué ;
+- **la flèche de retour de GoodBarber** (`gb-navbar-back-button`) et **les liens de ses pages** (un article depuis une
+  liste, `a[href]` interne) : l'application change la page dans la foulée du clic (routeur Angular, `replaceState` ou
+  `pushState` puis remplacement du composant sous `#main-outlet-container`). Même méthode : le clic est retenu en
+  capture sur le document de l'application, puis rejoué ;
+- une navigation par script (`pushState` puis envoi d'un `popstate`, `history.back()`) : `window.dispatchEvent`,
+  `history.back` et `history.go(-1)` sont enveloppés. Écouter `popstate` ne suffit pas : l'application l'écoute
+  avant nous (les écouteurs de la fenêtre sont appelés dans l'ordre où ils ont été posés) ;
+- le reste (une navigation que rien n'annonce) : l'arrivée de la nouvelle page est seulement adoucie (`rmb-a-av` /
+  `rmb-a-ar` / `rmb-a-f`, posées quand le contenu de `#main-outlet-container` change).
+Sans transitions de vue (vieux navigateur), il reste le fondu.
 
 - **Aperçu et version web** : les pages sont des cadres dans la fenêtre de l'application. La première page sur mesure
   qui charge le fichier installe la barre *dans cette fenêtre* ; elle y reste sur toutes les pages, y compris celles de
