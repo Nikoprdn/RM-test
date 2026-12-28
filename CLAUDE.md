@@ -240,9 +240,9 @@ Les autres animations décoratives restent refusées (voir plus bas).
 
 **L'accueil de l'application, depuis le 28 décembre** (maquette A, choisie par Nicolas parmi trois rendues en image) :
 les quatre radios, puis « à la une » — une grande carte photo par contenu du moment (jeu en cours, dernière émission,
-actualité, dernier mix), qui défile seule (« Je veux un défilement automatique ») — et, quand une radio joue, le titre
-en cours dans l'espace libre au-dessus de la barre (son idée : « Sur cet espace vide, si l'un des players est en
-lecture… »). Le sommaire (Podcasts, Actualités, Jeux, Favoris) est retiré : « si nous avons les boutons en bas, nous
+actualité, dernier mix), qui défile seule (« Je veux un défilement automatique »). Le titre en cours dans l'espace
+libre au-dessus de la barre a été mis en ligne le même jour puis retiré (« On annule cette fameuse ligne ») : il
+répétait le titre de la ligne de la radio. Le sommaire (Podcasts, Actualités, Jeux, Favoris) est retiré : « si nous avons les boutons en bas, nous
 n'avons plus besoin du menu ». La barre porte donc Accueil · Podcasts · [sigle] · Actualités · Jeux. Détails et pièges :
 `app/README.md`. Non retenues : B « Monaco en grand », C « deux cartes à la fois ».
 

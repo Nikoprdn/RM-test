@@ -13,8 +13,8 @@
    Barre du lecteur en bas et écran verrouillé (pochette, titre) depuis le 22 novembre.
    Le son est partagé avec le reste de l'application (H.__rmAudio).
    28 décembre, choix de Nicolas (maquette A) : le sommaire est parti dans la barre du bas ; à sa place, « à la une »,
-   une grande carte par contenu du moment, qui défile seule. Dans l'espace resté libre au-dessus de la barre, le titre
-   en cours quand une radio joue. */
+   une grande carte par contenu du moment, qui défile seule. Le titre en cours au-dessus de la barre (essayé le même
+   jour) a été retiré aussitôt : « On annule cette fameuse ligne. » Le titre reste dans la ligne de la radio. */
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{min-height:100%;background:#F6F3EE;font-family:Barlow,system-ui,sans-serif;color:#141218;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}body{overflow-y:auto;-webkit-overflow-scrolling:touch}
@@ -89,7 +89,7 @@ html>body{padding-bottom:0!important}
 /* l'affiche d'un match : les deux écussons, sans photo */
 .uc .dl{position:absolute;z-index:-2;left:0;right:0;top:0;height:56%;display:flex;align-items:center;justify-content:center;gap:26px}
 .uc .dl img{height:58%;max-height:84px;width:auto}
-/* carte basse (petits écrans, ou quand le titre en cours prend sa place) : deux lignes de titre */
+/* carte basse (petits écrans) : deux lignes de titre */
 .une.bas .uc{padding:12px 16px 13px}
 .une.bas .uc b{font-size:19px;line-height:1.16;-webkit-line-clamp:2}
 .une.bas .uc.long b{font-size:17px}
@@ -105,29 +105,12 @@ html>body{padding-bottom:0!important}
 .rm-in{animation:rmIn .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 70ms + 60ms)}
 @media (prefers-reduced-motion:reduce){.rm-in{animation:none}}
 
-/* le titre en cours (28 décembre) : quand une radio joue, il s'affiche dans l'espace libre au-dessus de la barre.
-   Pochette, titre, artiste ; au toucher, le lecteur de la radio. La pause reste au sigle de la barre. Si l'écran
-   n'a pas d'espace libre, la carte à la une lui cède la place ; s'il est trop court pour les deux, il ne s'affiche
-   pas (il passerait sous la barre) : le titre reste lisible dans la ligne de la radio. */
-.np{flex:none;display:block;margin-top:auto;height:0;opacity:0;overflow:hidden;pointer-events:none;color:inherit;text-decoration:none;-webkit-touch-callout:none;transition:height .5s cubic-bezier(.3,.72,.14,1),opacity .25s}
-.np.on{height:68px;opacity:1;pointer-events:auto;transition:height .5s cubic-bezier(.3,.72,.14,1),opacity .45s .14s}
-.np-c{display:flex;align-items:center;gap:12px;height:56px;margin-top:10px;padding:0 16px 0 7px;border-radius:21px;background:rgba(255,255,255,.88);box-shadow:0 1px 2px rgba(20,18,24,.05);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
-.np:active .np-c{transform:scale(.98)}
-.np img{width:42px;height:42px;flex:none;border-radius:14px;object-fit:cover;background:rgba(20,18,24,.06)}
-.np-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
-.np-t b{font-size:15.5px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.np-t i{font-style:normal;font-size:12.5px;color:#6A6570;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.np .eq{height:13px;margin:0 2px 0 0}
-.np .eq s{background:var(--c)}
-.np.on:not(.wait) .eq s{animation:eq 1s ease-in-out infinite}
-@media (prefers-reduced-motion:reduce){.np,.np.on{transition:none}}
 </style>
 </head>
 <body>
 <div class="pg">
   <div class="ls" id="ls"></div>
   <section class="une rm-in" id="une" style="--i:4" aria-label="À la une" hidden><div class="une-r" id="uner"></div><div class="une-d" id="uned" aria-hidden="true"></div></section>
-  <a class="np" id="np" href="#" aria-hidden="true" tabindex="-1"><span class="np-c"><img id="npc" alt=""><span class="np-t"><b id="npt"></b><i id="npa"></i></span><span class="eq"><s></s><s></s><s></s></span></span></a>
 </div>
 <script>
 var SITE = 'https://nikoprdn.github.io/RM-test/assets/';
@@ -181,27 +164,9 @@ var rows = {}; [].forEach.call($('ls').children, function (b) { rows[b.getAttrib
 
 function paintBg() {}   /* plus de fond de page : la pochette floutée vit dans la carte (paintRow) */
 
-/* ——— le titre en cours, au-dessus de la barre, et l'écran verrouillé suivent la radio en écoute ——— */
+/* ——— l'écran verrouillé suit la radio en écoute ——— */
 var barK = '';
-/* la hauteur qu'il faut pour les radios, la plus petite carte à la une et le titre en cours, au-dessus de la barre */
-function npTient() {
-  var pg = $('np').parentNode, cs = getComputedStyle(pg);
-  return document.body.clientHeight >= parseFloat(cs.paddingTop) + $('ls').offsetHeight + ($('une').hidden ? 0 : 152) + 68 + parseFloat(cs.paddingBottom);
-}
-function paintBar() {
-  var k = live() || waitK, np = $('np'), vu = !!k && npTient();
-  if (k) barK = k;
-  np.classList.toggle('on', vu); np.classList.toggle('wait', vu && waitK === k);
-  np.setAttribute('aria-hidden', vu ? 'false' : 'true'); np.tabIndex = vu ? 0 : -1;
-  if (!barK) return;
-  var r = byK[barK], dir = !r.a || r.a === 'En direct';
-  np.style.setProperty('--c', r.c);
-  if ($('npc').getAttribute('src') !== r.cover) $('npc').src = r.cover;
-  $('npt').textContent = r.t; $('npa').textContent = dir ? 'En direct' : r.a;
-  np.setAttribute('href', link(r.sec)); np.setAttribute('data-slug', r.slug);
-  np.setAttribute('aria-label', 'En écoute : ' + r.t + (dir ? '' : ', ' + r.a) + '. Ouvrir le lecteur Radio Monaco ' + r.n);
-  if (k === barK) lock(r);
-}
+function paintBar() { var k = live() || waitK; if (k) { barK = k; lock(byK[k]); } }
 function esc(s) { return String(s || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 /* écran verrouillé : titre, artiste et pochette (Media Session), sur la page qui porte le son */
 var lockKey = '';
