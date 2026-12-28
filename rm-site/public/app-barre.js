@@ -19,8 +19,16 @@
      Donc : la pastille de verre de l'onglet actif glisse d'un onglet à l'autre (demandée cette fois par Nicolas ;
      celle du 25 décembre avait été retirée avec le reste des animations), par ses deux bords, sans rebond, et
      passe derrière le sigle ; on peut aussi la faire glisser au doigt le long de la barre et lâcher sur un onglet.
-     La page sort et entre en fondu, avec un léger déplacement dans le sens du trajet. La lentille centrale est un
-     carré arrondi, concentrique au sigle, et l'ouverture de la barre suit la même forme.
+     La lentille centrale est un carré arrondi, concentrique au sigle, et l'ouverture de la barre suit la même forme.
+   - 28 décembre : « Je n'ai pas quand je navigue un côté doux. Les pages se coupent les unes les autres. Pouvons-nous
+     avoir un défilement ou un enchaînement plus doux ? » La première transition (la page s'efface, un blanc, la
+     suivante apparaît) coupait encore, et ne valait que pour les onglets. Désormais les pages défilent : l'ancienne
+     reste à l'écran jusqu'à ce que la nouvelle soit prête, puis l'une pousse l'autre, sans blanc entre les deux —
+     d'un onglet à l'autre dans le sens du trajet, comme une bande ; en entrant dans une page (un lecteur, un
+     article) elle vient par la droite par-dessus la précédente, et repart par la droite au retour. Cela vaut pour
+     les onglets, pour les liens de nos pages et pour le retour en arrière. Technique : les transitions de vue du
+     navigateur (document.startViewTransition), la barre restant fixe au-dessus. Sans elles (vieux navigateur), on
+     garde le fondu d'avant.
    Où vit la barre :
    - dans l'aperçu et la version web, les pages sont des cadres posés dans la fenêtre de l'application : la barre
      s'installe dans cette fenêtre, au-dessus de tout, une fois pour toutes. Elle reste donc sur les pages de
@@ -87,8 +95,8 @@
     /* « en premier plan » : rien dans la page ne peut déplacer ni recouvrir la barre (d'où les !important).
        Les variables sont le verre clair ; .sombre les remplace quand la page dessous est sombre. */
     '.rmb{position:fixed!important;z-index:2147483000!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;width:auto!important;margin:0!important;height:calc(86px + env(safe-area-inset-bottom));display:block!important;opacity:1!important;transform:none!important;animation:none!important;pointer-events:none;font-family:Barlow,system-ui,sans-serif;text-align:left;' +
-    '--v1:rgba(255,255,255,.5);--v2:rgba(255,255,255,.3);--l1:rgba(255,255,255,.66);--l2:rgba(255,255,255,.14);--rf:rgba(255,255,255,.95);--bd:rgba(255,255,255,.5);--cr:rgba(20,18,24,.13);--fl:rgba(20,18,24,.09);--t:rgba(20,18,24,.62);--ta:' + INK + ';--pz:rgba(20,18,24,.08);--pg:rgba(255,255,255,.6);--om:rgba(20,18,24,.3)}' +
-    '.rmb.sombre{--v1:rgba(58,55,66,.5);--v2:rgba(30,28,35,.42);--l1:rgba(86,82,96,.6);--l2:rgba(40,38,46,.46);--rf:rgba(255,255,255,.34);--bd:rgba(255,255,255,.13);--cr:rgba(0,0,0,.3);--fl:rgba(0,0,0,.35);--t:rgba(255,255,255,.64);--ta:#fff;--pz:rgba(255,255,255,.13);--pg:rgba(255,255,255,.22);--om:rgba(0,0,0,.55)}' +
+    '--v1:rgba(255,255,255,.5);--v2:rgba(255,255,255,.3);--l1:rgba(255,255,255,.66);--l2:rgba(255,255,255,.14);--rf:rgba(255,255,255,.95);--bd:rgba(255,255,255,.5);--cr:rgba(20,18,24,.13);--fl:rgba(20,18,24,.09);--t:rgba(20,18,24,.62);--ta:' + INK + ';--pz:rgba(20,18,24,.08);--pg:rgba(255,255,255,.6);--dn:rgba(250,249,246,.9);--om:rgba(20,18,24,.3)}' +
+    '.rmb.sombre{--v1:rgba(58,55,66,.5);--v2:rgba(30,28,35,.42);--l1:rgba(86,82,96,.6);--l2:rgba(40,38,46,.46);--rf:rgba(255,255,255,.34);--bd:rgba(255,255,255,.13);--cr:rgba(0,0,0,.3);--fl:rgba(0,0,0,.35);--t:rgba(255,255,255,.64);--ta:#fff;--pz:rgba(255,255,255,.13);--pg:rgba(255,255,255,.22);--dn:rgba(40,38,46,.9);--om:rgba(0,0,0,.55)}' +
     /* le bord de défilement : le contenu se floute peu à peu en passant sous la barre */
     '.rmb-e{position:absolute;left:0;right:0;bottom:0;top:-20px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);-webkit-mask-image:linear-gradient(180deg,transparent,#000 64%);mask-image:linear-gradient(180deg,transparent,#000 64%)}' +
     /* la capsule : son ombre (à part, le masque du verre la couperait), puis le verre, ouvert au centre */
@@ -102,6 +110,10 @@
     'mask-image:' + TROU + ',linear-gradient(#000,#000);mask-size:77px 77px,100% 100%;mask-position:50% 50%,0 0;mask-repeat:no-repeat;mask-composite:exclude;transition:background .35s,box-shadow .35s' + (HOTE ? ';touch-action:none' : '') + '}' +
     /* le reflet le long de l'ouverture, là où la barre épouse la lentille */
     '.rmb-c{overflow:hidden;pointer-events:none}.rmb-c::before{content:"";position:absolute;left:50%;top:50%;width:79px;height:79px;margin:-39.5px 0 0 -39.5px;box-sizing:border-box;border-radius:27.5px;border:1px solid var(--bd);transition:border-color .35s}' +
+    /* pendant un passage de page, le verre se densifie : l'image que le navigateur prend alors de la barre n'a pas
+       le flou de ce qui est derrière, et un verre presque plein ne le laisse pas voir. Il redevient verre ensuite. */
+    '.rmb-b::before,.rmb-p::before{content:"";position:absolute;z-index:-1;inset:0;border-radius:inherit;background:var(--dn);opacity:0;transition:opacity .45s ease-out;pointer-events:none}' +
+    '.rmb.dense .rmb-b::before,.rmb.dense .rmb-p::before{opacity:1;transition-duration:.1s}' +
     '.rmb a{position:relative;z-index:1;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--t);font-size:11px;font-weight:500;line-height:1.15;text-decoration:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;transition:color .3s}' +
     '.rmb a svg{display:block}.rmb a:active{opacity:.6}.rmb.glisse a:active{opacity:1}.rmb a,.rmb-p{-webkit-user-select:none;user-select:none;-webkit-user-drag:none}' +
     /* l'onglet actif : une pastille de verre, qui glisse d'un onglet à l'autre (posée par pose(), plus bas) ;
@@ -131,7 +143,24 @@
       /* changement d'onglet : la page sort, puis la suivante entre, en fondu et d'un léger pas dans le sens du trajet */
       'html.rmb-sort .tbgl-main,html.rmb-attend .tbgl-main{opacity:0;transform:translate3d(var(--rmb-dx,0),0,0)}html.rmb-sort .tbgl-header,html.rmb-attend .tbgl-header{opacity:0}' +
       'html.rmb-sort .tbgl-main,html.rmb-sort .tbgl-header{transition:opacity .16s ease-in,transform .16s ease-in}html.rmb-attend .tbgl-main,html.rmb-attend .tbgl-header{transition:none}' +
-      'html.rmb-entre .tbgl-main,html.rmb-entre .tbgl-header{transition:opacity .42s ease-out,transform .52s cubic-bezier(.2,.75,.25,1)}'
+      'html.rmb-entre .tbgl-main,html.rmb-entre .tbgl-header{transition:opacity .42s ease-out,transform .52s cubic-bezier(.2,.75,.25,1)}' +
+      /* les pages qui défilent (transitions de vue). La barre a son propre calque, fixe, au-dessus ; tout le reste
+         de l'écran est la page : l'ancienne image et la nouvelle se poussent. d, g : d'un onglet à l'autre (bande) ;
+         av : on entre dans une page (elle vient par la droite, par-dessus) ; ar : on en revient ; f : simple fondu. */
+      'html.rmb-vt .rmb{view-transition-name:rmb-barre}' +
+      '@keyframes rmb-ad{from{opacity:0;transform:translateX(26px)}}@keyframes rmb-ag{from{opacity:0;transform:translateX(-26px)}}@keyframes rmb-af{from{opacity:0}}' +
+      'html.rmb-a-av .tbgl-main{animation:rmb-ad .44s cubic-bezier(.3,.72,.14,1) both}html.rmb-a-ar .tbgl-main{animation:rmb-ag .44s cubic-bezier(.3,.72,.14,1) both}html.rmb-a-f .tbgl-main{animation:rmb-af .36s ease-out both}' +
+      'html.rmb-a-av .tbgl-header,html.rmb-a-ar .tbgl-header,html.rmb-a-f .tbgl-header{animation:rmb-af .36s ease-out both}' +
+      '::view-transition-group(rmb-barre){animation-duration:.5s}::view-transition-old(root),::view-transition-new(root){animation-duration:.32s}' +
+      '@keyframes rmb-sg{to{transform:translateX(-100%)}}@keyframes rmb-sd{to{transform:translateX(100%)}}@keyframes rmb-ed{from{transform:translateX(100%)}}@keyframes rmb-eg{from{transform:translateX(-100%)}}' +
+      '@keyframes rmb-rec{to{transform:translateX(-24%);filter:brightness(.84)}}@keyframes rmb-rev{from{transform:translateX(-24%);filter:brightness(.84)}}' +
+      'html.rmb-s-d::view-transition-old(root),html.rmb-s-d::view-transition-new(root),html.rmb-s-g::view-transition-old(root),html.rmb-s-g::view-transition-new(root),' +
+      'html.rmb-s-av::view-transition-old(root),html.rmb-s-av::view-transition-new(root),html.rmb-s-ar::view-transition-old(root),html.rmb-s-ar::view-transition-new(root)' +
+      '{mix-blend-mode:normal;animation-duration:.52s;animation-timing-function:cubic-bezier(.3,.72,.14,1);animation-fill-mode:both}' +
+      'html.rmb-s-d::view-transition-old(root){animation-name:rmb-sg}html.rmb-s-d::view-transition-new(root){animation-name:rmb-ed}' +
+      'html.rmb-s-g::view-transition-old(root){animation-name:rmb-sd}html.rmb-s-g::view-transition-new(root){animation-name:rmb-eg}' +
+      'html.rmb-s-av::view-transition-old(root){animation-name:rmb-rec}html.rmb-s-av::view-transition-new(root){animation-name:rmb-ed;box-shadow:-18px 0 40px -18px rgba(20,18,24,.35)}' +
+      'html.rmb-s-ar::view-transition-old(root){animation-name:rmb-sd;z-index:1;box-shadow:-18px 0 40px -18px rgba(20,18,24,.35)}html.rmb-s-ar::view-transition-new(root){animation-name:rmb-rev}'
       : PADCSS);   /* !important : GoodBarber pose sa couleur en ligne sur le body */
   /* la couleur de fond de la fenêtre de l'application, relevée avant que la barre ne s'en mêle */
   var FOND0 = '';
@@ -254,7 +283,7 @@
   }
   function veille() {
     if (HOTE) {
-      marque();
+      marque(); if (!enVue) ici = lieu(location.pathname);
       var fs = cadres();
       document.documentElement.classList.toggle('rmb-natif', !fs.length);
       if (!fs.length) fondNatif();
@@ -275,42 +304,136 @@
     var fs = HOTE ? cadres() : [];
     try { (fs.length ? fs[0].contentWindow : window).scrollTo({ top: 0, behavior: 'smooth' }); } catch (err) {}
   }
-  /* fenêtre de l'application : la page change par son historique, avec une transition.
-     La page en place sort (fondu, léger pas à l'opposé du trajet) ; la suivante attend, cachée, d'être prête ;
-     puis elle entre (fondu, léger pas dans le sens du trajet). Ni flou ni recul : refusés le 25 décembre. */
-  var tour = 0;
-  function passe(slug, dir) {
-    var R = document.documentElement, n = ++tour, d0 = null;
-    try { var f0 = cadres()[0]; d0 = f0 && f0.contentDocument; } catch (e) {}
+  /* ——— L'enchaînement des pages (fenêtre de l'application) ——— */
+  /* où mène une adresse : t, le rang de l'onglet (-1 si ce n'en est pas un) ; n, la profondeur */
+  function lieu(chemin) {
+    var r = (chemin.indexOf(BASE) === 0 ? chemin.slice(BASE.length) : chemin).replace(/\/+$/, ''), seg = r ? r.split('/') : [], t = -1;
+    if (!seg.length) t = 0;
+    else if (seg.length === 1) for (var i = 0; i < TABS.length; i++) if (TABS[i].slug === seg[0]) t = i;
+    return { p: r, t: t, n: seg.length || 1 };
+  }
+  /* le sens du passage de a vers b. d, g : d'un onglet à l'autre ; av : on entre ; ar : on revient ; f : fondu */
+  function sens(a, b, retour) {
+    if (a.p === b.p || (a.t >= 0 && a.t === b.t)) return 'f';
+    if (a.t >= 0 && b.t >= 0) return b.t > a.t ? 'd' : 'g';
+    if (b.t >= 0) return 'ar';
+    if (a.t >= 0) return 'av';
+    if (b.n !== a.n) return b.n > a.n ? 'av' : 'ar';
+    return retour ? 'ar' : 'av';
+  }
+  var ici = HOTE ? lieu(location.pathname) : null;
+  var VUES = HOTE && DOUX && typeof document.startViewTransition === 'function';
+  var enVue = null, lacheVue = null, tour = 0, serie = 0;
+  /* la page en place, pour reconnaître ensuite que la suivante l'a remplacée */
+  function releve() {
+    var o = { doc: null, mc: document.querySelector('.tbgl-main-content'), chemin: location.pathname };
+    try { var f = cadres()[0]; o.doc = f ? f.contentDocument : null; } catch (e) {}
+    o.enfant = o.mc ? o.mc.firstElementChild : null;
+    return o;
+  }
+  /* la page suivante est-elle là ? Un autre cadre, chargé ; ou un autre contenu de GoodBarber. On n'attend pas
+     indéfiniment : 1,1 s au plus, et moins encore si rien ne bouge (un retour qui ne mène nulle part). */
+  function guette(av, alors) {
+    var t0 = Date.now(), n = ++tour;
+    (function essai() {
+      var ok = false, dt = Date.now() - t0, bouge = location.pathname !== av.chemin;
+      try {
+        var f = cadres()[0];
+        if (f) { var d = f.contentDocument; ok = !!d && d !== av.doc && d.readyState !== 'loading' && !!d.body && d.body.children.length > 0; }
+        else { var mc = document.querySelector('.tbgl-main-content'); ok = !!mc && mc.children.length > 0 && (!!av.doc || mc !== av.mc || mc.firstElementChild !== av.enfant); }
+      } catch (e) { ok = true; }
+      if ((ok && dt > 60) || dt > 1100 || (!bouge && dt > 320) || n !== tour) alors(); else setTimeout(essai, 30);
+    })();
+  }
+  /* fait : ce qui change la page (l'historique, puis l'application qui suit). s : le sens. */
+  function enchaine(fait, s) {
+    var R = document.documentElement, av = releve(), parti = false, moi = ++serie;
+    function part() { if (parti) return; parti = true; try { fait(); } catch (e) {} }
+    function range() { R.classList.remove('rmb-vt', 'rmb-s-d', 'rmb-s-g', 'rmb-s-av', 'rmb-s-ar', 'rmb-s-f'); bar.classList.remove('dense'); ici = lieu(location.pathname); }
+    if (lacheVue) { try { lacheVue(); } catch (e) {} }             /* un passage était en cours : on l'abrège */
+    range(); R.classList.add('rmb-vt', 'rmb-s-' + s); bar.classList.add('dense');
+    setTimeout(part, 700);                                         /* quoi qu'il arrive, la page change */
+    setTimeout(function () {                                       /* le temps que le verre se densifie */
+      var v;
+      try {
+        v = document.startViewTransition(function () {
+          part();
+          return new Promise(function (suite) {
+            var une = false, finAttente = function () {
+              if (une) return; une = true; lacheVue = null;
+              if (location.pathname === av.chemin) { R.classList.remove('rmb-s-d', 'rmb-s-g', 'rmb-s-av', 'rmb-s-ar'); R.classList.add('rmb-s-f'); }   /* rien n'a bougé : pas de défilement à vide */
+              try { veille(); } catch (e) {}
+              suite();
+            };
+            lacheVue = finAttente; guette(av, finAttente);
+          });
+        });
+      } catch (e) { part(); if (moi === serie) { enVue = null; range(); } return; }
+      enVue = v;
+      var fini = function () { if (moi === serie) { enVue = null; range(); } };      /* un passage plus récent garde ses réglages */
+      if (v.ready && v.ready.catch) v.ready.catch(function () {});
+      v.finished.then(fini, fini);
+    }, 100);
+  }
+  /* sans transitions de vue : le fondu d'avant (la page sort, la suivante attend d'être prête, puis entre) */
+  function passe(pousse, dir) {
+    var R = document.documentElement, av = releve();
     function etat(c) { R.classList.remove('rmb-sort', 'rmb-attend', 'rmb-entre'); if (c) R.classList.add(c); }
-    function pousse() { try { history.pushState({}, '', BASE + slug); window.dispatchEvent(new PopStateEvent('popstate', { state: {} })); } catch (e) {} }
     if (!DOUX) { etat(''); pousse(); return; }
     R.style.setProperty('--rmb-dx', (-dir * 14) + 'px'); etat('rmb-sort');
     setTimeout(function () {
-      if (n !== tour) return;
       R.style.setProperty('--rmb-dx', (dir * 22) + 'px'); etat('rmb-attend'); pousse();
-      var t0 = Date.now();
-      (function guette() {
-        if (n !== tour) return;
-        var ok = false, dt = Date.now() - t0;
-        try {
-          var f = cadres()[0];
-          if (f) { var d = f.contentDocument; ok = !!d && d !== d0 && d.readyState !== 'loading' && !!d.body && d.body.children.length > 0; }
-          else { var mc = document.querySelector('.tbgl-main-content'); ok = !!(mc && mc.children.length); }
-        } catch (e) { ok = true; }
-        if ((ok && dt > 90) || dt > 1100) {
-          void document.body.offsetWidth; etat('rmb-entre');
-          setTimeout(function () { if (n === tour) etat(''); }, 580);
-        } else setTimeout(guette, 40);
-      })();
+      var n = tour + 1;
+      guette(av, function () { void document.body.offsetWidth; etat('rmb-entre'); setTimeout(function () { if (tour === n) etat(''); }, 580); });
     }, 170);
   }
   function va(k, touche) {
     var a = lien(k); if (!a) return;
     if (k === (cible || onglet())) { marque(true); if (touche) remonte(); return; }
-    var de = rang(vu), vers = rang(k), dir = de < 0 ? 0 : (vers > de ? 1 : -1);
+    var de = lieu(location.pathname), vers = lieu(BASE + a.getAttribute('data-slug')), slug = a.getAttribute('data-slug');
+    var pousse = function () {
+      try { history.pushState({}, '', BASE + slug); var ev = new PopStateEvent('popstate', { state: {} }); ev.rmb = 1; window.dispatchEvent(ev); } catch (e) {}   /* rmb : le nôtre */
+    };
     cible = k; cibleT = Date.now() + 2500; marque();
-    passe(a.getAttribute('data-slug'), dir);
+    if (VUES) enchaine(pousse, sens(de, vers, false));
+    else passe(pousse, de.t < 0 ? 0 : (vers.t > de.t ? 1 : -1));
+  }
+  if (VUES) {
+    /* Les liens de nos pages changent l'adresse, puis préviennent l'application en lui envoyant un « popstate ».
+       On retient cet envoi le temps de prendre l'image de la page en place, puis on le fait nous-mêmes.
+       (Écouter l'événement ne suffirait pas : l'application l'écoute avant nous et change la page aussitôt.) */
+    var envoi = window.dispatchEvent;
+    window.dispatchEvent = function (ev) {
+      try {
+        if (ev && ev.type === 'popstate' && !ev.rmb && !enVue) {
+          var vers = lieu(location.pathname), de = ici || vers;
+          if (vers.p !== de.p) {
+            var etat = ev.state;
+            enchaine(function () { var e2 = new PopStateEvent('popstate', { state: etat }); e2.rmb = 1; envoi.call(window, e2); }, sens(de, vers, false));
+            return true;
+          }
+        }
+      } catch (e) {}
+      return envoi.apply(window, arguments);
+    };
+    /* le retour en arrière demandé par l'application (la flèche de l'en-tête) */
+    var recule = history.back, saute = history.go;
+    history.back = function () { if (enVue) return recule.call(history); enchaine(function () { recule.call(history); }, 'ar'); };
+    history.go = function (n) { if (n !== -1 || enVue) return saute.apply(history, arguments); enchaine(function () { saute.call(history, -1); }, 'ar'); };
+    /* les changements de page que l'application fait d'elle-même (ouvrir un article depuis une liste) ne se
+       laissent pas précéder : on adoucit au moins l'arrivée de la nouvelle page. */
+    var sortie = document.getElementById('main-outlet-container'), tArr = 0;
+    if (sortie && window.MutationObserver) new MutationObserver(function (ms) {
+      var R = document.documentElement, ajout = false;
+      if (enVue || R.classList.contains('rmb-vt')) return;                     /* un défilement s'en charge déjà */
+      for (var i = 0; i < ms.length; i++) if (ms[i].addedNodes.length) ajout = true;
+      var vers = lieu(location.pathname), de = ici || vers;
+      if (!ajout || vers.p === de.p) return;
+      var s = sens(de, vers, false); ici = vers;
+      R.classList.remove('rmb-a-av', 'rmb-a-ar', 'rmb-a-f'); void R.offsetWidth;
+      R.classList.add('rmb-a-' + (s === 'ar' || s === 'g' ? 'ar' : s === 'f' ? 'f' : 'av'));
+      clearTimeout(tArr); tArr = setTimeout(function () { R.classList.remove('rmb-a-av', 'rmb-a-ar', 'rmb-a-f'); }, 500);
+    }).observe(sortie, { childList: true });
   }
   /* un toucher : dans la fenêtre de l'application, on y va ; dans une page seule, le vrai lien fait le travail */
   bar.addEventListener('click', function (e) {

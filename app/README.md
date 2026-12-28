@@ -33,6 +33,23 @@ change avec une transition (sortie puis entrée en fondu, léger pas dans le sen
 que là où la barre vit dans la fenêtre de l'application (aperçu, version web) : dans une page seule, chaque onglet
 reste un vrai lien.
 
+28 décembre : « les pages se coupent les unes les autres » — le fondu est remplacé par un **défilement** fait avec
+les transitions de vue du navigateur (`document.startViewTransition`, dans la fenêtre de l'application). L'image de
+la page en place reste affichée jusqu'à ce que la suivante soit prête, puis elles se poussent (`rmb-s-d` / `rmb-s-g`
+entre onglets, `rmb-s-av` en entrant dans une page, `rmb-s-ar` au retour, `rmb-s-f` simple fondu) ; la barre a son
+propre calque (`view-transition-name`), et son verre se densifie le temps du passage (`.rmb.dense`), parce que
+l'image que le navigateur prend d'elle n'a pas le flou de ce qui est derrière. Ce qui est pris en charge :
+- les onglets de la barre ;
+- les liens de nos pages : elles changent l'adresse puis envoient un `popstate` à l'application — cet envoi
+  (`window.dispatchEvent`) est retenu le temps de prendre l'image, puis refait. Écouter l'événement ne suffit pas :
+  l'application l'écoute avant nous ;
+- le retour demandé par l'application (`history.back()`, `history.go(-1)`), enveloppés de la même façon ;
+- le reste (une page que GoodBarber ouvre d'elle-même, un article depuis une liste) ne se laisse pas précéder :
+  l'arrivée de la nouvelle page est seulement adoucie (`rmb-a-av` / `rmb-a-ar` / `rmb-a-f`, posées quand le
+  contenu de `#main-outlet-container` change).
+Sans transitions de vue (vieux navigateur), il reste le fondu. **Vérifié en rendu local seulement le 28 décembre**
+(session GoodBarber expirée dans Chrome) : à revoir dans l'aperçu, en particulier la flèche de retour de GoodBarber.
+
 - **Aperçu et version web** : les pages sont des cadres dans la fenêtre de l'application. La première page sur mesure
   qui charge le fichier installe la barre *dans cette fenêtre* ; elle y reste sur toutes les pages, y compris celles de
   GoodBarber (Actualités, Recherche, Réglages, Favoris, articles), et suit l'adresse pour marquer l'onglet.

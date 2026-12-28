@@ -231,8 +231,12 @@ au centre, « le centre de tout » (`rm-site/public/app-barre.js`). Elle doit re
 plan (consigne du 25 décembre) : pas de barre qui se replie au défilement. Le bouton central a « la même forme que
 le sigle » (carré arrondi, concentrique). Demandé le même jour : « le choix des onglets se fait en glissant, et
 affiche la page de manière smooth avec une belle transition » — la pastille de verre glisse d'un onglet à l'autre
-(et se laisse glisser au doigt), la page sort et entre en fondu avec un léger pas de côté. Sobre : ni rebond, ni
-flou, ni recul. Les autres animations décoratives restent refusées (voir plus bas).
+(et se laisse glisser au doigt). Sobre : ni rebond, ni flou. Le premier fondu (la page s'efface, un blanc, la
+suivante apparaît) a été jugé trop coupé le 28 décembre : « Les pages se coupent les unes les autres. Pouvons-nous
+avoir un défilement ou un enchaînement plus doux ? » Depuis, **les pages défilent** (transitions de vue du
+navigateur) : l'ancienne reste à l'écran jusqu'à ce que la nouvelle soit prête, puis l'une pousse l'autre, la barre
+restant fixe — en bande d'un onglet à l'autre, par la droite quand on entre dans une page, et retour inverse.
+Les autres animations décoratives restent refusées (voir plus bas).
 
 ---
 
