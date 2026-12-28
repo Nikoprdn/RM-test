@@ -1,5 +1,8 @@
 /* Barre du bas de l'application TEST NICOLAS.
-   Accueil · Recherche · [sigle] · Jeux · Podcasts.
+   Accueil · Podcasts · [sigle] · Actualités · Jeux.
+   (Jusqu'au 28 décembre : Accueil · Recherche · [sigle] · Jeux · Podcasts. Ce jour-là, Nicolas retient l'accueil
+   sans son sommaire — « si nous avons les boutons en bas, nous n'avons plus besoin du menu » — et Actualités prend
+   la place de Recherche dans la barre : c'est la seule entrée vers les actualités.)
    26 décembre 2026 — « Nous allons changer radicalement. Je veux que l'on prenne les caractéristiques du dernier iOS.
    Je veux que la barre soit en Liquid Glass. Avec le sigle au milieu qui est le centre de tout. » (Nicolas)
    - Le verre : une capsule flottante, translucide, qui laisse passer la couleur de ce qu'elle recouvre (flou léger,
@@ -36,7 +39,7 @@
    - quand la page est seule dans sa fenêtre (application native), la barre se pose dans la page.
    Chargée par les pages sur mesure :
    <script src="https://nikoprdn.github.io/RM-test/app-barre.js" data-tab="accueil" defer></script>
-   (data-tab : accueil | recherche | jeux | podcasts). Une seule source : corriger ici corrige toutes les pages. */
+   (data-tab : accueil | podcasts | jeux ; Actualités est une page de GoodBarber, reconnue à son adresse). Une seule source : corriger ici corrige toutes les pages. */
 (function () {
   var me = document.currentScript || document.querySelector('script[src*="app-barre.js"]');
   var SRC = (me && me.src) || 'https://nikoprdn.github.io/RM-test/app-barre.js';
@@ -80,9 +83,9 @@
   /* sections GoodBarber de TEST NICOLAS : identifiant et adresse dans l'aperçu */
   var TABS = [
     { k: 'accueil', t: 'Accueil', sec: 79622242, slug: 'accueil' },
-    { k: 'recherche', t: 'Recherche', sec: 79503694, slug: 'recherche' },
-    { k: 'jeux', t: 'Jeux', sec: 79620298, slug: 'jeux' },
-    { k: 'podcasts', t: 'Podcasts', sec: 79503683, slug: 'podcasts-2' }
+    { k: 'podcasts', t: 'Podcasts', sec: 79503683, slug: 'podcasts-2' },
+    { k: 'actualites', t: 'Actualités', sec: 79601016, slug: 'actualites' },
+    { k: 'jeux', t: 'Jeux', sec: 79620298, slug: 'jeux' }
   ];
   var RAD = {
     montecarlo: { n: 'Monte-Carlo', c: '#E4032E', st: 'https://radiomonaco.ice.infomaniak.ch/radiomonaco-128.mp3' },
@@ -93,7 +96,7 @@
   var INK = '#141218', RED = '#E4032E';
   var IC = {
     accueil: '<path d="M4 10.5L12 4l8 6.5V19a1.5 1.5 0 01-1.5 1.5H15v-5.5H9v5.5H5.5A1.5 1.5 0 014 19z"/>',
-    recherche: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+    actualites: '<path d="M4.5 5h11.5v13.5a1.5 1.5 0 001.5 1.5H6a1.5 1.5 0 01-1.5-1.5z"/><path d="M16 9.5h3.5v9a1.5 1.5 0 01-3 0"/><path d="M7.5 9h5.5M7.5 12.5h5.5M7.5 16h3"/>',
     jeux: '<rect x="3.5" y="8" width="17" height="12.5" rx="2"/><path d="M3.5 12h17M12 8v12.5M12 8c-1.5-3.5-6-4-6-1.5S10 8 12 8zm0 0c1.5-3.5 6-4 6-1.5S14 8 12 8z"/>',
     podcasts: '<rect x="9" y="3.5" width="6" height="10" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5v3"/>'
   };

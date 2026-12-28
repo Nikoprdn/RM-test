@@ -2,8 +2,15 @@
 
 Sources des sections « Custom code » de l'application (copiées dans le back-office GoodBarber) :
 
-- `accueil.html` — accueil (22 novembre), désormais la section Custom code « Accueil » (79622242), placée en tête ; la Home GoodBarber (widget 79601681, même code) est masquée. Barre du lecteur en bas, pochette sur l'écran verrouillé : les 4 radios, puis le sommaire Podcasts, Actualités, Jeux, Favoris ; thème clair, page crème unie, la pochette floutée seulement dans la carte de la radio qui joue (piste D). Hauteur de la zone : 800 px. Navigation de l'appli : « Aucun menu », header général anthracite avec le logo blanc.
-- `accueil.html` lit aussi `app-une.json` (site : derniers podcasts, dernières actualités, jeux — liste `JEUX` à remplir dans `rm-site/src/pages/app-une.json.js`) pour le fil qui défile
+- `accueil.html` — accueil (22 novembre), désormais la section Custom code « Accueil » (79622242), placée en tête ; la Home GoodBarber (widget 79601681, même code) est masquée. Pochette sur l'écran verrouillé : les 4 radios, puis « à la une » (voir plus bas ; jusqu'au 28 décembre : le sommaire Podcasts, Actualités, Jeux, Favoris) ; thème clair, page crème unie, la pochette floutée seulement dans la carte de la radio qui joue (piste D). Hauteur de la zone : 800 px. Navigation de l'appli : « Aucun menu », header général anthracite avec le logo blanc.
+- `accueil.html` lit aussi `app-une.json` (site : derniers podcasts, dernières actualités, jeux — liste `JEUX` à remplir dans `rm-site/src/pages/app-une.json.js`) pour les cartes « à la une »
+- **L'accueil du 28 décembre (maquette A, choisie par Nicolas parmi trois)** : « si nous avons les boutons en bas, nous n'avons plus besoin du menu en deuxième partie d'écran. Peut-être qu'il faut mettre en place un carousel avec des images, des opérations en cours, ou de Monaco ? » Le sommaire et le fil d'une ligne sont retirés. À leur place :
+  - **« À la une »** (`.une`, `.uc`) : une grande carte par contenu du moment, photo plein cadre, voile sombre, étiquette, titre, repère. Quatre cartes : le jeu en cours quand il y en a un (point rouge, 8 s), sinon la dernière actualité ; la dernière émission ; une actualité ; le dernier mix. Les pochettes Ausha passent en 1400 px une fois la 400 affichée (Ausha ne sert que ces deux tailles). Un match sans photo affiche ses deux écussons. La carte prend la hauteur qui reste (118 à 310 px) ; sous 190 px, le titre tient en deux lignes (`.bas`).
+  - **Défilement automatique** (demandé le 28 : « Je veux un défilement automatique ») : chaque carte reste 5,5 à 6 s après son arrivée, puis la suivante glisse (0,95 s, départ et arrivée en douceur) ; au bout, retour à la première. Il attend tant qu'on touche le rail et 2 s après, page cachée ; un glissé à la main relance l'attente. Rien si les animations sont réduites. Le rail est aimanté (scroll-snap), l'aimant est levé pendant le glissé automatique (`.va`).
+  - **Le titre en cours** (`.np`) : « Sur cet espace vide, si l'un des players est en lecture, […] afficher les informations du titre en cours de lecture. » Quand une radio joue : pochette, titre, artiste, dans l'espace libre au-dessus de la barre ; au toucher, le lecteur de la radio. Pas de bouton : la pause est au sigle. S'il n'y a pas d'espace libre, la carte à la une lui cède 68 px ; si l'écran est trop court pour les deux (`npTient`), il ne s'affiche pas et le titre reste dans la ligne de la radio. Il remplace l'ancienne barre du lecteur du 22 novembre (`.mb`), masquée depuis le 25 décembre.
+  - La place de la barre du bas (108 px) est gardée par `.pg` seule : l'accueil annule celle que `app-barre.js` ajoute au corps de page (elle était comptée deux fois, 220 px).
+  - Piège rencontré : la classe `.lg` existait déjà (le logo des lignes) et centrait les cartes aux titres longs — d'où `.long`. Vérifier une classe avant de l'ajouter.
+  - Non retenues le 28 décembre : B « Monaco en grand » (une photo de Monaco plein cadre, l'opération dans un bandeau de verre) et C « deux à la fois » (deux cartes visibles).
 - `jeux.html` — section « Jeux » (79620298), page d'attente
 - `widget-liste.html` — ancien widget de l'accueil (la liste aux pochettes), remplacé par `accueil.html`
 - `lecteur.html` — lecteur d'une radio (une section par radio, variable `RADIO`)
@@ -14,7 +21,7 @@ Le site ne les sert pas : ils ne servent qu'à garder une trace et à recharger 
 
 ## La barre du bas (`rm-site/public/app-barre.js`)
 
-Une seule source, servie par le site : Accueil · Recherche · [sigle] · Jeux · Podcasts.
+Une seule source, servie par le site : Accueil · Podcasts · [sigle] · Actualités · Jeux (depuis le 28 décembre : le sommaire de l'accueil est retiré, Actualités prend la place de Recherche dans la barre ; Recherche, Favoris et Réglages n'ont plus d'entrée — à décider avec Nicolas).
 
 **En Liquid Glass depuis le 26 décembre** (« Nous allons changer radicalement. Je veux que l'on prenne les
 caractéristiques du dernier iOS. Je veux que la barre soit en Liquid Glass. Avec le sigle au milieu qui est le centre
