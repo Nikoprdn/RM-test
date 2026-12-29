@@ -35,20 +35,23 @@
    Où vit la barre :
    - dans l'aperçu et la version web, les pages sont des cadres posés dans la fenêtre de l'application : la barre
      s'installe dans cette fenêtre, au-dessus de tout, une fois pour toutes. Elle reste donc sur les pages de
-     GoodBarber (Actualités, Recherche, Réglages, Favoris, articles) et sur les lecteurs ;
+     GoodBarber (Recherche, Réglages, Favoris) si l'on y arrive depuis une de nos pages, et sur les lecteurs ;
    - quand la page est seule dans sa fenêtre (application native), la barre se pose dans la page.
    29 décembre, 12 h 46 — « Je n'ai toujours pas la barre en bas sur toutes les pages. Je te rappelle que c'est notre
-   seul et unique lieu de navigation. » La barre ne s'installait dans la fenêtre de l'application que lorsqu'une page
-   sur mesure la chargeait : en rechargeant l'aperçu sur une page de GoodBarber (Actualités, un article, Recherche),
-   aucune page sur mesure ne passait, donc pas de barre — et plus aucun moyen de naviguer. Désormais l'application
-   la charge elle-même, sur toutes ses pages, depuis Paramètres › Balise HEAD du back-office :
-   <script src="https://nikoprdn.github.io/RM-test/app-barre.js?hote=1" data-host="1" defer></script>
-   (« ?hote=1 » dit la même chose que data-host, au cas où l'attribut se perdrait en route). Elle attend alors que
-   l'application ait monté sa page avant de s'installer. Les pages sur mesure continuent de la charger : c'est ce
-   qui la pose dans l'application native, et c'est sans effet quand elle est déjà là.
+   seul et unique lieu de navigation. » La barre ne s'installe dans la fenêtre de l'application que lorsqu'une de nos
+   pages la charge : en ouvrant ou en rechargeant l'application directement sur une page de GoodBarber (Actualités,
+   un article), aucune de nos pages ne passait, donc pas de barre — et plus aucun moyen de naviguer. La règle depuis :
+   TOUTES les pages reliées à la barre sont les nôtres, et chacune charge ce fichier. Actualités est donc devenue une
+   page sur mesure (app/actualites.html, section 79849865), articles compris. Ne jamais relier la barre, ni une de
+   nos pages, à une page de GoodBarber.
+   Essayé le même jour, sans succès : faire charger ce fichier par l'application elle-même, sur toutes ses pages, depuis
+   Paramètres › Balise HEAD du back-office (<script src=".../app-barre.js?hote=1" data-host="1" defer></script>).
+   GoodBarber n'enregistre pas la modification du champ, même pour une balise sans effet (application en période
+   d'essai, en StandBy). Le fichier sait pourtant être chargé ainsi : il se reconnaît dans la fenêtre de l'application
+   à data-host, à « ?hote=1 » ou à la présence de gb-root, et attend que l'application ait monté sa page.
    Chargée par les pages sur mesure :
    <script src="https://nikoprdn.github.io/RM-test/app-barre.js" data-tab="accueil" defer></script>
-   (data-tab : accueil | podcasts | jeux ; Actualités est une page de GoodBarber, reconnue à son adresse). Une seule source : corriger ici corrige toutes les pages. */
+   (data-tab : accueil | podcasts | actualites | jeux). Une seule source : corriger ici corrige toutes les pages. */
 (function () {
   var me = document.currentScript || document.querySelector('script[src*="app-barre.js"]');
   var SRC = (me && me.src) || 'https://nikoprdn.github.io/RM-test/app-barre.js';
@@ -95,7 +98,7 @@
   var TABS = [
     { k: 'accueil', t: 'Accueil', sec: 79622242, slug: 'accueil' },
     { k: 'podcasts', t: 'Podcasts', sec: 79503683, slug: 'podcasts-2' },
-    { k: 'actualites', t: 'Actualités', sec: 79601016, slug: 'actualites' },
+    { k: 'actualites', t: 'Actualités', sec: 79849865, slug: 'actualites-1' },   /* notre page depuis le 29 décembre ; l'ancienne section de GoodBarber (79601016, « actualites ») reste en place, sans lien */
     { k: 'jeux', t: 'Jeux', sec: 79620298, slug: 'jeux' }
   ];
   var RAD = {
