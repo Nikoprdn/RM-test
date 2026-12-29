@@ -104,7 +104,7 @@
   /* sections GoodBarber de TEST NICOLAS : identifiant et adresse dans l'aperçu */
   var TABS = [
     { k: 'accueil', t: 'Accueil', sec: 79622242, slug: 'accueil' },
-    { k: 'podcasts', t: 'Podcasts', sec: 79503683, slug: 'podcasts-2' },
+    { k: 'podcasts', t: 'Podcasts', sec: 79850141, slug: 'podcasts' },   /* section Custom code depuis le 29 décembre ; l'ancienne (79503683, « podcasts-2 », liste refaite dans le studio d'extensions) reste en place, sans lien */
     { k: 'actualites', t: 'Actualités', sec: 79849865, slug: 'actualites-1' },   /* notre page depuis le 29 décembre ; l'ancienne section de GoodBarber (79601016, « actualites ») reste en place, sans lien */
     { k: 'jeux', t: 'Jeux', sec: 79620298, slug: 'jeux' }
   ];

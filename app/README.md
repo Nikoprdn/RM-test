@@ -26,7 +26,7 @@ Sources des sections « Custom code » de l'application (copiées dans le back-o
 - `widget-liste.html` — ancien widget de l'accueil (la liste aux pochettes), remplacé par `accueil.html`
 - `lecteur.html` — lecteur d'une radio (une section par radio, variable `RADIO`)
 - `menu-univers-site.html` — menu « Nos univers »
-- `menu-podcasts.html` — menu « Podcasts » ; lit `app-podcasts.json`, publié par le site
+- `podcasts.html` — section Custom code « Podcasts » (**79850141**, adresse `podcasts`) depuis le 29 décembre ; lit `app-podcasts.json`, publié par le site. Jusque-là (`menu-podcasts.html`) c'était la liste de la section Podcasts de GoodBarber (79503683, `podcasts-2`) refaite dans son studio d'extensions (`design-79503683-list-studio/`) : la page y vit dans le cadre d'une enveloppe, et sur le téléphone la barre n'y apparaissait pas (« Sur mobile, je n'ai pas la barre dans l'onglet podcast. »). L'ancienne section reste en place, sans lien, avec ses trois sous-sections. **Toute page reliée à la barre doit être une section « Custom code » ordinaire** (éditeur `content-<id>-html/`), pas une extension ni un gabarit de menu.
 
 Le site ne les sert pas : ils ne servent qu'à garder une trace et à recharger le code dans GoodBarber.
 

@@ -276,6 +276,14 @@ toute retouche : ouvrir l'aperçu **directement** sur chaque page de la barre et
 passer par l'accueil. Essayé sans succès : faire charger `app-barre.js` par l'application depuis Paramètres › Balise HEAD
 (GoodBarber n'enregistre pas le champ, même pour une balise sans effet ; application en période d'essai, en StandBy — à
 retenter si l'abonnement est activé). Non vérifié : l'application native sur iPhone (attendu : barre sur toutes nos pages).
+**Et toutes sont des sections « Custom code » ordinaires (29 décembre, 13 h 59)** : « Sur mobile, je n'ai pas la barre dans
+l'onglet podcast. » Podcasts était la seule page de la barre d'un autre genre : la liste de la section Podcasts de GoodBarber,
+refaite dans son studio d'extensions, donc posée dans le cadre d'une enveloppe — et la barre allait s'installer dans cette
+enveloppe (toute fenêtre parente lisible faisait l'affaire). Deux corrections : `app-barre.js` ne s'installe plus que dans la
+fenêtre de l'application GoodBarber (`gb-root`), sinon la page garde sa barre ; et Podcasts devient une section Custom code
+(`app/podcasts.html`, section 79850141, adresse `podcasts` ; l'ancienne, 79503683, reste en place sans lien). Sections de la
+barre : Accueil 79622242, Podcasts 79850141, Actualités 79849865, Jeux 79620298. Le téléphone de Nicolas n'est pas visible
+d'ici : ce qui s'y passe ne se vérifie que par lui.
 
 ---
 

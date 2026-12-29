@@ -356,7 +356,7 @@ var trA = 0, trB = 0; if (SERVICE) { trLire(); trA = setInterval(trSuite, 4500);
 window.addEventListener('pagehide', function () { clearInterval(trA); clearInterval(trB); clearTimeout(trT); });
 
 /* ——— à la une : une grande carte par contenu du moment, qui défile seule ——— */
-var SEC = { pod: [79503683, 'podcasts-2'], news: [79849865, 'actualites-1'], jeu: [79620298, 'jeux'] };
+var SEC = { pod: [79850141, 'podcasts'], news: [79849865, 'actualites-1'], jeu: [79620298, 'jeux'] };
 var MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 function ago(iso) {
   if (!iso) return '';
