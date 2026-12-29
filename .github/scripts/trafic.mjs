@@ -33,7 +33,13 @@ async function trajet(points, detail) {
   const lieux = points.map((p) => p.join(',')).join(':');
   const u = `https://api.tomtom.com/routing/1/calculateRoute/${lieux}/json?key=${encodeURIComponent(KEY)}&traffic=true&travelMode=car&routeType=fastest&computeTravelTimeFor=all` +
     (detail ? '&instructionsType=text&language=fr-FR' : '');
-  const r = await fetch(u);
+  // TomTom limite le nombre d'appels par seconde : on les espace, et on réessaie une fois refusé
+  let r;
+  for (let n = 0; n < 3; n++) {
+    await new Promise((ok) => setTimeout(ok, n ? 1500 : 400));
+    r = await fetch(u);
+    if (r.status !== 429) break;
+  }
   if (!r.ok) throw new Error(`TomTom ${r.status} ${(await r.text()).replaceAll(KEY, '***').slice(0, 160)}`);
   const route = (await r.json()).routes[0], s = route.summary;
   const out = { min: Math.round(s.travelTimeInSeconds / 60), sans: Math.round(s.noTrafficTravelTimeInSeconds / 60),
@@ -56,7 +62,7 @@ for (const a of AXES) {
   if (ESSAI) console.log(a.id.padEnd(13), 'vers', JSON.stringify(x.vers), '| depuis', JSON.stringify(x.depuis));
 }
 if (ESSAI) {            // autres points de passage à l'essai pour l'A8, et l'itinéraire libre
-  for (const [nom, via] of [['libre', []], ['A8 b', [[43.748, 7.36]]], ['A8 c', [[43.7397, 7.3115]]]]) {
+  for (const [nom, via] of [['libre', []], ['A8 b', [[43.748, 7.36]]], ['A8 c', [[43.7397, 7.3115]]], ['A8 d', [[43.7445, 7.33]]], ['basse 2', [[43.7183, 7.357], [43.7215, 7.404]]], ['basse 3', [[43.7183, 7.357]]]]) {
     try { console.log(('essai ' + nom).padEnd(13), JSON.stringify(await trajet([NICE, ...via, MONACO], true))); } catch (e) { console.error(nom, e.message); }
   }
 }
