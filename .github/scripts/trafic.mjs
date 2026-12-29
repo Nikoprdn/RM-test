@@ -29,7 +29,7 @@ async function meteo() {
   if (!r.ok) throw new Error(`MET ${r.status}`);
   const ts = (await r.json()).properties.timeseries;
   const code = (x) => ((x.data.next_1_hours || x.data.next_6_hours || {}).summary || {}).symbol_code || '';
-  const heure = (iso) => +new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', hourCycle: 'h23' }).format(new Date(iso));
+  const heure = (iso) => parseInt(new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', hourCycle: 'h23' }).format(new Date(iso)), 10);   // « 11 h » → 11
   const d = ts[0].data.instant.details;
   return { maj: new Date().toISOString(), t: Math.round(d.air_temperature), vent: Math.round(d.wind_speed * 3.6), code: code(ts[0]),
     h: [2, 4, 6, 8, 10, 12].map((i) => ts[i]).filter(Boolean).map((x) => ({ h: heure(x.time), t: Math.round(x.data.instant.details.air_temperature), code: code(x) })) };
