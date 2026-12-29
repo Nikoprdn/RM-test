@@ -259,6 +259,12 @@ Dans l'aperçu du back-office, `app-barre.js` réduit le téléphone simulé pou
 barre tombait sous le bord, et Nicolas a rappelé deux fois qu'elle doit « rester en premier plan de toutes les pages ».
 Transitions (même jour, « encore mieux », « très agréable à utiliser ») : départ plus tôt, 0,44 s, et la zone de titre
 garde sa place en se fondant au lieu de glisser avec la page.
+**Piège découvert le 29 décembre à 11 h** : la feuille de GoodBarber porte `:root{view-transition-name:none}`, donc la page
+n'était pas prise dans la transition — seules la barre et la zone de titre se fondaient, la page changeait d'un coup. Le
+glissement annoncé le 28 n'avait été regardé que sur le banc d'essai. `app-barre.js` remet `view-transition-name:root` le
+temps du passage. Contrôle obligatoire dans l'aperçu réel après toute retouche des transitions : `::view-transition-old(root)`
+et `::view-transition-new(root)` doivent figurer dans `document.getAnimations()`, et leur `transform` doit bouger (mesuré :
+l'ancienne page part de 0 à −437 px, la nouvelle arrive de +329 à +3 px en 0,35 s, sur un écran de 440 px).
 
 ---
 
