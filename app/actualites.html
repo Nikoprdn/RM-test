@@ -228,6 +228,14 @@ html.lit .ac-art{transform:none;visibility:visible;transition:transform .44s cub
       if (el.tagName === 'A') { el.setAttribute('target', '_blank'); el.setAttribute('rel', 'noopener'); }
       if (el.tagName === 'IMG') { el.setAttribute('loading', 'lazy'); el.setAttribute('decoding', 'async'); }
     }
+    /* le lecteur audio que le site glisse dans certains articles : son fichier n'arrive pas jusqu'ici, il n'en reste
+       qu'une vignette, le mot « play_arrow » et un titre. On retire ce reste plutôt que de le montrer cassé. */
+    l = f.querySelectorAll('i');
+    for (i = 0; i < l.length; i++) {
+      if (l[i].textContent.trim() !== 'play_arrow') continue;
+      var li = l[i].closest('li') || l[i].parentNode, ul = li.parentNode; li.remove();
+      while (ul && ul !== f && ul.nodeType === 1 && !ul.textContent.trim() && !ul.querySelector('img,iframe,video,audio')) { var up = ul.parentNode; ul.remove(); ul = up; }
+    }
     l = f.querySelectorAll('iframe');
     for (i = 0; i < l.length; i++) {
       if (!/^https:\/\//i.test(l[i].getAttribute('src') || '')) { l[i].remove(); continue; }
