@@ -66,18 +66,29 @@ html>body{padding-bottom:0!important}
 .r.pop{animation:pop .55s cubic-bezier(.2,.8,.2,1)}
 @keyframes pop{0%{transform:scale(.97)}55%{transform:scale(1.015)}100%{transform:none}}
 
-/* la ligne du jour (29 décembre) : le trafic vers Monaco le matin, depuis Monaco l'après-midi, un axe après l'autre.
-   Tout en haut, sans carte : une ligne de texte et un filet. Au toucher, on change de sens. Elle ne s'affiche que si
-   le relevé a moins de 45 minutes (rien la nuit) : pas de chiffre périmé. */
-.jr{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;width:calc(100% - 12px);height:38px;margin:-8px 6px 8px;padding:0 2px;border:0;border-bottom:1px solid rgba(20,18,24,.1);background:none;font:inherit;font-size:14.5px;color:#141218;text-align:left;cursor:pointer}
+/* la ligne du jour (29 décembre) : tout en haut, sans carte, une ligne de texte et un filet.
+   À gauche la météo de Monaco. À droite le trafic, un axe après l'autre : vers Monaco le matin (« De Nice, A8 »),
+   depuis Monaco à partir de 13 h (« Vers Nice, A8 ») ; au toucher, on change de sens. Au bout, la flèche de position :
+   si l'on accepte, le téléphone retient le point de départ le plus proche (la position ne quitte pas l'appareil).
+   Rien de périmé : le trafic s'efface passé 45 minutes, la météo passé 3 heures. */
+.jr{flex:none;display:flex;align-items:center;gap:10px;height:38px;margin:-8px 6px 8px;padding:0 2px;border-bottom:1px solid rgba(20,18,24,.1);font-size:14.5px;color:#141218}
 .jr[hidden]{display:none}
-.jr-s{flex:none;font-weight:600}
-.jr-v{min-width:0;display:flex;align-items:center;gap:8px;transition:opacity .35s}
-.jr-v.va{opacity:0}
-.jr-v i{flex:none;width:8px;height:8px;border-radius:50%;background:#93C01F}
-.jr-v i.tro{background:#F59C00}.jr-v i.trr{background:#E4032E}
-.jr-v em{min-width:0;font-style:normal;color:#6A6570;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.jr-v b{flex:none;font-weight:600}
+.jr-m{flex:none;display:flex;align-items:center;gap:6px}
+.jr-m svg{width:20px;height:20px;fill:none;stroke:#6A6570;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.jr-m svg.sol{stroke:#F59C00}
+.jr-m b{font-weight:600}
+.jr-m em{display:none;font-style:normal;color:#6A6570}
+@media (min-width:430px){.jr-m em{display:inline}}
+.jr-t{flex:1;min-width:0;display:flex;align-items:center;justify-content:flex-end;gap:8px;height:100%;padding:0;border:0;background:none;font:inherit;color:inherit;cursor:pointer;transition:opacity .35s}
+.jr-t.va{opacity:0}
+.jr-t i{flex:none;width:8px;height:8px;border-radius:50%;background:#93C01F}
+.jr-t i.tro{background:#F59C00}.jr-t i.trr{background:#E4032E}
+.jr-t em{min-width:0;font-style:normal;color:#6A6570;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jr-t b{flex:none;font-weight:600}
+.jr-g{flex:none;width:30px;height:100%;margin-right:-6px;padding:0;border:0;background:none;display:grid;place-items:center;color:#6A6570;cursor:pointer}
+.jr-g svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round}
+.jr-g.on{color:#141218}.jr-g.on svg{fill:currentColor}
+.jr-g[hidden]{display:none}
 /* à la une (28 décembre) : une grande carte par contenu du moment (le jeu en cours, la dernière émission, l'actualité,
    le dernier mix). Elle prend la hauteur qui reste, entre 118 et 350 px ; on la fait glisser, et elle défile seule. */
 .une{flex:1 1 0;min-height:138px;max-height:370px;display:flex;flex-direction:column;margin:14px -14px 0}
@@ -122,7 +133,7 @@ html>body{padding-bottom:0!important}
 </head>
 <body>
 <div class="pg">
-  <button class="jr" id="jr" type="button" hidden><span class="jr-s" id="jrs"></span><span class="jr-v" id="jrv"><i></i><em></em><b></b></span></button>
+  <div class="jr" id="jr" hidden><span class="jr-m" id="jrm"></span><button class="jr-t" id="jrt" type="button"><i></i><em></em><b></b></button><button class="jr-g" id="jrg" type="button" aria-label="Voir le trafic depuis ma position" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5L3.8 10.6l6.7 2.9 2.9 6.7z"/></svg></button></div>
   <div class="ls" id="ls"></div>
   <section class="une rm-in" id="une" style="--i:4" aria-label="À la une" hidden><div class="une-r" id="uner"></div><div class="une-d" id="uned" aria-hidden="true"></div></section>
 </div>
@@ -266,25 +277,77 @@ function read(r) {
   }).catch(function () {});
 }
 
-/* ——— la ligne du jour : le trafic vers et depuis Monaco (relevé TomTom publié par le dépôt, branche « data ») ——— */
-var TRN = { 'nice-a8': 'Nice, A8', 'nice-basse': 'Nice, basse corniche', 'nice-moyenne': 'Nice, moyenne corniche', menton: 'Menton', vintimille: 'Vintimille' };
-var TR = [], trSens = new Date().getHours() < 13 ? 'vers' : 'depuis', trI = 0, trT = 0;
+/* ——— la ligne du jour : la météo de Monaco et le trafic (fichier publié par le dépôt, branche « data ») ——— */
+var TRN = { 'nice-a8': ['Nice', 'A8'], 'nice-basse': ['Nice', 'basse corniche'], 'nice-moyenne': ['Nice', 'moyenne corniche'], menton: ['Menton', ''], vintimille: ['Vintimille', ''] };
+var LIEUX = { Nice: [43.6975, 7.2702], Menton: [43.7765, 7.504], Vintimille: [43.791, 7.608] }, ICI = [43.7347, 7.4206];
+var TR = [], MT = null, trSens = new Date().getHours() < 13 ? 'vers' : 'depuis', trI = 0, trT = 0, trOu = '', geoOn = false;
+/* le ciel : pictogramme et mot, d'après le code de MET Norway (clearsky_day, lightrainshowers_night…) */
+var CIEL = {
+  sol: ['<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"/>'],
+  lune: ['<path d="M20 14.5A8 8 0 019.5 4a7 7 0 1010.5 10.5z"/>'],
+  mi: ['<path d="M8 4.2v1.4M3.6 9H5M4.9 5.9l1 1M11.1 5.9l-.6.6"/><path d="M5.6 10.4a3 3 0 015-2.6"/><path d="M9 19a3.5 3.5 0 01-.4-6.98A4.8 4.8 0 0117.6 11a4 4 0 01.4 8z"/>'],
+  nuage: ['<path d="M7 18.5a4 4 0 01-.6-7.95A5.5 5.5 0 0117 9.5a4.5 4.5 0 01.5 9z"/>'],
+  pluie: ['<path d="M7 15.5a4 4 0 01-.6-7.95A5.5 5.5 0 0117 6.5a4.5 4.5 0 01.5 9z"/><path d="M8.5 18.5l-1 2.5M12.5 18.5l-1 2.5M16.5 18.5l-1 2.5"/>'],
+  orage: ['<path d="M7 15.5a4 4 0 01-.6-7.95A5.5 5.5 0 0117 6.5a4.5 4.5 0 01.5 9z"/><path d="M12.5 14l-2.5 4h3l-1.5 3.5"/>'],
+  neige: ['<path d="M7 15.5a4 4 0 01-.6-7.95A5.5 5.5 0 0117 6.5a4.5 4.5 0 01.5 9z"/><path d="M8.5 19.5h.01M12 21h.01M15.5 19.5h.01"/>'],
+  brume: ['<path d="M4 9h16M4 13h16M6 17h12"/>']
+};
+function ciel(code) {
+  var c = String(code || ''), nuit = /_night/.test(c);
+  if (/thunder/.test(c)) return ['orage', 'Orage'];
+  if (/snow/.test(c)) return ['neige', 'Neige'];
+  if (/sleet/.test(c)) return ['pluie', 'Pluie et neige'];
+  if (/rain/.test(c)) return ['pluie', /showers/.test(c) ? 'Averses' : /^light/.test(c) ? 'Pluie faible' : /^heavy/.test(c) ? 'Fortes pluies' : 'Pluie'];
+  if (/fog/.test(c)) return ['brume', 'Brouillard'];
+  if (/^cloudy/.test(c)) return ['nuage', 'Couvert'];
+  if (/^partlycloudy/.test(c)) return ['mi', 'Éclaircies'];
+  if (/^fair/.test(c)) return [nuit ? 'lune' : 'sol', 'Peu nuageux'];
+  return [nuit ? 'lune' : 'sol', nuit ? 'Ciel dégagé' : 'Ensoleillé'];
+}
 function trLire() {
   fetch('https://raw.githubusercontent.com/Nikoprdn/RM-test/data/trafic.json', { cache: 'no-store' }).then(function (x) { return x.json(); }).then(function (j) {
-    TR = j && j.axes && Date.now() - new Date(j.maj) < 45 * 6e4 ? j.axes : []; trPeint();
+    var t = Date.now();
+    TR = j && j.axes && j.maj && t - new Date(j.maj) < 45 * 6e4 ? j.axes : [];
+    MT = j && j.meteo && t - new Date(j.meteo.maj) < 3 * 36e5 ? j.meteo : null;
+    trPeint();
   }).catch(function () {});
 }
+function trListe() { return TR.filter(function (a) { return a[trSens] && TRN[a.id] && (!trOu || trOu === 'Monaco' || TRN[a.id][0] === trOu); }); }
 function trPeint() {
-  var jr = $('jr'), v = $('jrv'), l = TR.filter(function (a) { return a[trSens]; });
-  jr.hidden = !l.length; if (!l.length) return;
-  var a = l[trI % l.length], t = a[trSens], q = t.min / Math.max(1, t.sans), nom = TRN[a.id] || a.nom;
-  $('jrs').textContent = trSens === 'vers' ? 'Vers Monaco' : 'Depuis Monaco';
+  var jr = $('jr'), v = $('jrt'), l = trListe();
+  if (!l.length && trOu) { trOu = ''; l = trListe(); }                 /* pas d'axe pour ce lieu dans ce sens : on les montre tous */
+  jr.hidden = !l.length && !MT;
+  if (MT) { var c = ciel(MT.code); $('jrm').innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"' + (c[0] === 'sol' ? ' class="sol"' : '') + '>' + CIEL[c[0]][0] + '</svg><b>' + MT.t + '°</b><em>' + c[1] + '</em>'; $('jrm').setAttribute('aria-label', 'Monaco : ' + MT.t + ' degrés, ' + c[1].toLowerCase()); }
+  $('jrm').hidden = !MT; v.hidden = !l.length; $('jrg').hidden = !l.length || !geoDispo();
+  $('jrg').classList.toggle('on', geoOn); $('jrg').setAttribute('aria-pressed', geoOn ? 'true' : 'false');
+  if (!l.length) return;
+  var a = l[trI % l.length], t = a[trSens], q = t.min / Math.max(1, t.sans), n = TRN[a.id], nom = n[0] + (n[1] ? ', ' + n[1] : '');
   v.children[0].className = q < 1.15 ? '' : q < 1.4 ? 'tro' : 'trr';   /* fluide, ralenti, chargé (« o » et « r » sont déjà pris : .r est la ligne d'une radio) */
-  v.children[1].textContent = nom; v.children[2].textContent = t.min + ' min';
-  jr.setAttribute('aria-label', 'Trafic ' + (trSens === 'vers' ? 'vers Monaco depuis ' : 'depuis Monaco vers ') + nom + ' : ' + t.min + ' minutes. Toucher pour changer de sens.');
+  v.children[1].textContent = (trSens === 'vers' ? 'De ' : 'Vers ') + nom; v.children[2].textContent = t.min + ' min';
+  v.setAttribute('aria-label', (trSens === 'vers' ? 'De ' + n[0] + ' à Monaco' : 'De Monaco à ' + n[0]) + (n[1] ? ' par ' + (n[1] === 'A8' ? 'l’A8' : 'la ' + n[1]) : '') + ' : ' + t.min + ' minutes. Toucher pour changer de sens.');
 }
-function trSuite() { var v = $('jrv'); if (document.hidden || $('jr').hidden) return; v.classList.add('va'); clearTimeout(trT); trT = setTimeout(function () { trI++; trPeint(); v.classList.remove('va'); }, 360); }
-$('jr').addEventListener('click', function (e) { if (e.isTrusted === false) return; trSens = trSens === 'vers' ? 'depuis' : 'vers'; trI = 0; trPeint(); });
+function trSuite() { var v = $('jrt'); if (document.hidden || $('jr').hidden || trListe().length < 2) return; v.classList.add('va'); clearTimeout(trT); trT = setTimeout(function () { trI++; trPeint(); v.classList.remove('va'); }, 360); }
+$('jrt').addEventListener('click', function (e) { if (e.isTrusted === false) return; trSens = trSens === 'vers' ? 'depuis' : 'vers'; trI = 0; trPeint(); });
+/* la position : demandée seulement quand on touche la flèche. Dans Monaco, on regarde les départs ; ailleurs, le point de
+   départ le plus proche (à moins de 30 km) ; plus loin, rien ne change. Tout se décide ici, rien n'est envoyé. */
+function geoSrc() { try { if (H.navigator && H.navigator.geolocation) return H.navigator.geolocation; } catch (e) {} return navigator.geolocation; }
+function geoDispo() { return !!geoSrc(); }
+function geoNote(v) { try { if (v) localStorage.setItem('rmGeo', '1'); else localStorage.removeItem('rmGeo'); } catch (e) {} }
+function geoLire() {
+  geoSrc().getCurrentPosition(function (p) {
+    var la = p.coords.latitude, lo = p.coords.longitude, d = function (c) { return Math.hypot((la - c[0]) * 111.2, (lo - c[1]) * 80.4); }, m = 30, pres = '';
+    geoOn = true; geoNote(1);
+    if (d(ICI) < 3) { trOu = 'Monaco'; trSens = 'depuis'; }
+    else { for (var k in LIEUX) { var x = d(LIEUX[k]); if (x < m) { m = x; pres = k; } } trOu = pres; if (pres) trSens = 'vers'; }
+    trI = 0; trPeint();
+  }, function () { geoOn = false; trOu = ''; geoNote(0); trPeint(); }, { maximumAge: 6e5, timeout: 8000 });
+}
+$('jrg').addEventListener('click', function (e) {
+  if (e.isTrusted === false) return;
+  if (geoOn) { geoOn = false; trOu = ''; geoNote(0); trSens = new Date().getHours() < 13 ? 'vers' : 'depuis'; trI = 0; trPeint(); } else geoLire();
+});
+/* déjà acceptée une autre fois : on la relit sans rien redemander (jamais de fenêtre d'autorisation sans geste) */
+try { if (localStorage.getItem('rmGeo') === '1' && navigator.permissions) navigator.permissions.query({ name: 'geolocation' }).then(function (s) { if (s.state === 'granted') geoLire(); }).catch(function () {}); } catch (e) {}
 trLire(); var trA = setInterval(trSuite, 4500), trB = setInterval(trLire, 3e5);
 window.addEventListener('pagehide', function () { clearInterval(trA); clearInterval(trB); clearTimeout(trT); });
 

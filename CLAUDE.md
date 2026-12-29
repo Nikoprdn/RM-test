@@ -248,8 +248,10 @@ n'avons plus besoin du menu ». La barre porte donc Accueil · Podcasts · [sigl
 Le 29 décembre, le petit logo du haut de l'accueil est retiré à sa demande (« Tu peux l'enlever ») : la zone de titre de
 GoodBarber est masquée sur l'accueil par `app-barre.js` (aperçu et version web ; GoodBarber n'a pas de réglage pour ça).
 Le même jour, l'application devient aussi « de service » : en haut de l'accueil, la ligne du trafic vers et depuis Monaco
-(temps de trajet TomTom, relevés par `.github/workflows/trafic.yml`, publiés sur la branche `data`). Reste à brancher la
-météo (compte Météo-France attendu de Nicolas) et à faire la page de détail. Voir `app/README.md`.
+(temps de trajet TomTom, relevés par `.github/workflows/trafic.yml`, publiés sur la branche `data`), avec la météo de
+Monaco (« Pour la météo prend celle de Monaco » ; MET Norway, sans compte) et la flèche de position (« ça marche pour le
+trafic version simple » : le téléphone retient le point de départ le plus proche, la position ne quitte pas l'appareil).
+Reste la page de détail, et le crédit des sources à afficher (TomTom, MET Norway). Voir `app/README.md`.
 
 ---
 
@@ -419,8 +421,6 @@ mosaïque de pochettes en fond, bascule par onglets.
 
 ## Ce qu'on attend de Nicolas
 
-- Un compte Météo-France (portail des API, gratuit) pour la météo de l'application ; il pose lui-même le jeton dans les
-  secrets du dépôt, comme il l'a fait pour `TOMTOM_KEY` le 29 décembre.
 - Une adresse de flux Behold.so ou un jeton Meta pour les vrais réels Instagram.
   Le code est prêt (`src/lib/social.js`). Démarche expliquée le 16 novembre :
   compte Behold gratuit, flux JSON limité aux réels, adresse `feeds.behold.so/…`

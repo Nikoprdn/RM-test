@@ -1,9 +1,9 @@
-# Le trafic vers et depuis Monaco, relevé chez TomTom et publié pour l'application (branche « data », trafic.json).
+# Le trafic vers et depuis Monaco (TomTom) et la météo de Monaco (MET Norway), publiés pour l'application (branche « data », trafic.json).
 # Le script décide lui-même, à l'heure de Paris, s'il relève ou non : voir .github/scripts/trafic.mjs.
 name: Trafic
 on:
   schedule:
-    - cron: '*/10 4-20 * * *'
+    - cron: '*/10 * * * *'
   workflow_dispatch:
   push:
     branches: [main]

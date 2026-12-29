@@ -16,7 +16,27 @@ const h = Object.fromEntries(new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europ
 const hm = +h.hour * 60 + +h.minute;
 const pointe = (hm >= 390 && hm < 570) || (hm >= 960 && hm < 1170);
 const creux = hm >= 360 && hm < 1260 && (+h.minute % 30) < 10;
-if (!ESSAI && !pointe && !creux) { console.log(`Pas de relevé à ${h.hour} h ${h.minute}.`); process.exit(0); }
+const TRAFIC = ESSAI || pointe || creux;
+// La météo de Monaco (« Pour la météo prend celle de Monaco ») : toutes les demi-heures, jour et nuit. Source : MET Norway,
+// sans clé ni compte, libre de droits y compris pour un usage commercial, à créditer (CC BY 4.0). Elle demande que chaque
+// appel dise qui il est (User-Agent). Open-Meteo, plus connu, réserve son offre gratuite aux usages non commerciaux.
+const METEO = ESSAI || (+h.minute % 30) < 10;
+if (!TRAFIC && !METEO) { console.log(`Pas de relevé à ${h.hour} h ${h.minute}.`); process.exit(0); }
+
+async function meteo() {
+  const r = await fetch('https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=43.7384&lon=7.4246',
+    { headers: { 'User-Agent': 'RadioMonacoApp/1.0 https://radio-monaco.com' } });
+  if (!r.ok) throw new Error(`MET ${r.status}`);
+  const ts = (await r.json()).properties.timeseries;
+  const code = (x) => ((x.data.next_1_hours || x.data.next_6_hours || {}).summary || {}).symbol_code || '';
+  const heure = (iso) => +new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', hourCycle: 'h23' }).format(new Date(iso));
+  const d = ts[0].data.instant.details;
+  return { maj: new Date().toISOString(), t: Math.round(d.air_temperature), vent: Math.round(d.wind_speed * 3.6), code: code(ts[0]),
+    h: [2, 4, 6, 8, 10, 12].map((i) => ts[i]).filter(Boolean).map((x) => ({ h: heure(x.time), t: Math.round(x.data.instant.details.air_temperature), code: code(x) })) };
+}
+// le relevé précédent : ce qu'on ne refait pas à cette heure-ci est gardé tel quel, avec sa date
+let avant = {};
+try { const r = await fetch(`https://raw.githubusercontent.com/${process.env.GITHUB_REPOSITORY || 'Nikoprdn/RM-test'}/data/trafic.json`); if (r.ok) avant = await r.json(); } catch (e) {}
 
 // Les lieux (latitude, longitude). Les points de passage tiennent l'itinéraire sur la route annoncée.
 const MONACO = [43.7347, 7.4206];             // le port Hercule, boulevard Albert-Ier
@@ -54,7 +74,7 @@ async function trajet(points, detail) {
 }
 
 const axes = [];
-for (const a of AXES) {
+for (const a of TRAFIC ? AXES : []) {
   const aller = [a.de, ...a.via, MONACO], x = { id: a.id, nom: a.nom };
   const retour = [MONACO, ...(a.retour || [...a.via].reverse()), a.de];
   for (const [sens, pts] of [['vers', aller], ['depuis', retour]]) {
@@ -63,7 +83,10 @@ for (const a of AXES) {
   if (x.vers || x.depuis) axes.push(x);
   if (ESSAI) console.log(a.id.padEnd(13), 'vers', JSON.stringify(x.vers), '| depuis', JSON.stringify(x.depuis));
 }
-if (!axes.length) { console.error('Aucun trajet calculé : rien n’est publié.'); process.exit(1); }
-for (const x of axes) for (const s of ['vers', 'depuis']) if (x[s]) delete x[s].routes;
-writeFileSync('trafic.json', JSON.stringify({ maj: new Date().toISOString(), source: 'TomTom', axes }));
-console.log(`Relevé de ${h.hour} h ${h.minute} : ${axes.length} axes.`);
+for (const x of axes) for (const k of ['vers', 'depuis']) if (x[k]) delete x[k].routes;
+let ciel = null;
+if (METEO) { try { ciel = await meteo(); if (ESSAI) console.log('météo', JSON.stringify(ciel)); } catch (e) { console.error('météo', e.message); } }
+if (!axes.length && !ciel) { console.error('Rien de relevé : rien n’est publié.'); process.exit(1); }
+writeFileSync('trafic.json', JSON.stringify({ maj: axes.length ? new Date().toISOString() : avant.maj || null, source: 'TomTom',
+  axes: axes.length ? axes : avant.axes || [], meteo: ciel || avant.meteo || null }));
+console.log(`Relevé de ${h.hour} h ${h.minute} : ${axes.length} axes${ciel ? ', météo ' + ciel.t + '° ' + ciel.code : ''}.`);
