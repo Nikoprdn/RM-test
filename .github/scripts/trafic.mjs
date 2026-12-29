@@ -48,6 +48,12 @@ async function trajet(points, detail) {
     const n = {};
     for (const i of (route.guidance && route.guidance.instructions) || []) for (const x of i.roadNumbers || []) n[x] = 1;
     out.routes = Object.keys(n).join(' ');
+    // le point à mi-distance de l'itinéraire, pour s'en servir de point de passage
+    const pts = route.legs.flatMap((l) => l.points), d = [0];
+    const dist = (a, b) => Math.hypot((a.latitude - b.latitude) * 111.2, (a.longitude - b.longitude) * 80.4);
+    for (let i = 1; i < pts.length; i++) d.push(d[i - 1] + dist(pts[i - 1], pts[i]));
+    const m = pts[d.findIndex((x) => x >= d[d.length - 1] / 2)];
+    out.milieu = [+m.latitude.toFixed(5), +m.longitude.toFixed(5)];
   }
   return out;
 }
@@ -61,12 +67,15 @@ for (const a of AXES) {
   if (x.vers || x.depuis) axes.push(x);
   if (ESSAI) console.log(a.id.padEnd(13), 'vers', JSON.stringify(x.vers), '| depuis', JSON.stringify(x.depuis));
 }
-if (ESSAI) {            // autres points de passage à l'essai pour l'A8, et l'itinéraire libre
-  for (const [nom, via] of [['libre', []], ['A8 b', [[43.748, 7.36]]], ['A8 c', [[43.7397, 7.3115]]], ['A8 d', [[43.7445, 7.33]]], ['basse 2', [[43.7183, 7.357], [43.7215, 7.404]]], ['basse 3', [[43.7183, 7.357]]]]) {
-    try { console.log(('essai ' + nom).padEnd(13), JSON.stringify(await trajet([NICE, ...via, MONACO], true))); } catch (e) { console.error(nom, e.message); }
+if (ESSAI) {            // l'A8 : l'itinéraire libre, son point à mi-distance, et le même itinéraire tenu par ce point
+  for (const [sens, pts] of [['vers', [NICE, MONACO]], ['depuis', [MONACO, NICE]]]) {
+    try {
+      const l = await trajet(pts, true), v = await trajet([pts[0], l.milieu, pts[1]], true);
+      console.log('essai A8', sens, 'milieu', JSON.stringify(l.milieu), '| libre', l.km, 'km', l.min, 'min', l.routes, '| tenu', v.km, 'km', v.min, 'min', v.routes);
+    } catch (e) { console.error(sens, e.message); }
   }
 }
 if (!axes.length) { console.error('Aucun trajet calculé : rien n’est publié.'); process.exit(1); }
-for (const x of axes) for (const s of ['vers', 'depuis']) if (x[s]) delete x[s].routes;
+for (const x of axes) for (const s of ['vers', 'depuis']) if (x[s]) { delete x[s].routes; delete x[s].milieu; }
 writeFileSync('trafic.json', JSON.stringify({ maj: new Date().toISOString(), source: 'TomTom', axes }));
 console.log(`Relevé de ${h.hour} h ${h.minute} : ${axes.length} axes.`);
