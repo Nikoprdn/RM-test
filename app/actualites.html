@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Actualités</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style type="text/css">
+/* Section « Actualités », en page sur mesure depuis le 29 décembre 2026.
+   « Je n'ai toujours pas la barre en bas sur toutes les pages. Je te rappelle que c'est notre seul et unique lieu de
+   navigation. » (Nicolas). Actualités était la dernière page de GoodBarber encore reliée à la barre ; or la barre ne
+   vit que dans nos pages : ouverte directement sur Actualités ou sur un article, l'application n'en avait pas.
+   La page reprend la présentation de l'ancienne section, que Nicolas connaît : les quatre derniers articles à la une,
+   qui se succèdent seuls (5 s, comme avant), puis la liste ; l'article s'ouvre dans la page, par la droite, comme les
+   autres pages de l'application. Données : app-actus.json (rm-site/src/pages/app-actus.json.js).
+   Classes préfixées « ac- » : app-barre.js pose les siennes (« rmb ») dans la même page quand elle est seule. */
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%;background:#fff;font-family:Barlow,system-ui,sans-serif;color:#141218;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+a{color:inherit;text-decoration:none}
+img{display:block}
+html.lit{overflow:hidden}
+
+/* ——— la liste ——— */
+.ac{transition:transform .44s cubic-bezier(.3,.72,.14,1)}
+html.lit .ac{transform:translate3d(-24%,0,0)}
+
+/* à la une : les quatre derniers articles, l'un après l'autre */
+.ac-une{position:relative;height:min(50vh,480px);min-height:300px;background:#141218;overflow:hidden;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.ac-s{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;opacity:0;pointer-events:none;transition:opacity .6s ease}
+.ac-s.on{opacity:1;pointer-events:auto}
+.ac-s>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;-webkit-user-drag:none}
+.ac-s::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,18,24,0) 30%,rgba(20,18,24,.6) 60%,rgba(20,18,24,.92) 100%)}
+.ac-s>div{position:relative;z-index:1;padding:0 16px 36px}
+.ac-s time{display:block;font-size:13px;opacity:.88}
+.ac-s h2{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:18px;font-weight:700;line-height:1.28;margin-top:9px}
+.ac-s p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;line-height:1.32;opacity:.86;margin-top:9px}
+.ac-s small{display:flex;align-items:center;gap:9px;margin-top:14px;font-size:12.5px;font-weight:500}
+.ac-s small i{flex:none;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;font-style:normal;font-weight:700;font-size:14px}
+.ac-pr{position:absolute;z-index:2;left:16px;right:16px;bottom:16px;display:flex;gap:4px;pointer-events:none}
+.ac-pr i{flex:1;height:2px;border-radius:2px;background:rgba(255,255,255,.34);overflow:hidden}
+.ac-pr b{display:block;height:100%;background:#fff;transform:scaleX(0);transform-origin:0 50%}
+.ac-pr i.fait b{transform:none}
+.ac-pr i.va b{transform:none;transition:transform 5s linear}
+
+.ac-ls{padding:0 16px}
+.ac-r{display:flex;gap:16px;padding:16px 0;border-bottom:1px solid rgba(20,18,24,.08);-webkit-touch-callout:none}
+.ac-r:last-child{border-bottom:0}
+.ac-r:active{opacity:.6}
+.ac-r img,.ac-r .ac-v0{flex:none;width:112px;height:84px;border-radius:9px;object-fit:cover;background:#EFEBE4;box-shadow:0 2px 7px rgba(20,18,24,.16)}
+.ac-r div{flex:1;min-width:0}
+.ac-r time{display:block;font-size:13px;color:#4A4650}
+.ac-r b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:17px;font-weight:700;line-height:1.22;margin-top:7px}
+.ac-r small{display:block;font-size:12.5px;font-weight:500;margin-top:10px}
+
+/* en attendant les articles : les emplacements respirent, puis laissent la place */
+.ac-att .ac-une{animation:ac-resp 1.6s ease-in-out infinite}
+.ac-att .ac-r img,.ac-att .ac-r .ac-v0{box-shadow:none;animation:ac-resp 1.6s ease-in-out infinite}
+.ac-att .ac-r u{display:block;height:13px;border-radius:6px;background:#EFEBE4;margin-top:10px;text-decoration:none}
+.ac-att .ac-une{background:#E9E4DC}
+@keyframes ac-resp{50%{opacity:.55}}
+.ac-msg{padding:56px 28px;text-align:center;font-size:15px;line-height:1.4;color:#6A6570}
+.ac-msg button{display:block;margin:18px auto 0;height:44px;padding:0 22px;border-radius:22px;background:#141218;color:#fff;font-weight:600;font-size:15px}
+
+/* ——— l'article : il vient par la droite, par-dessus la liste, comme les autres pages de l'application ——— */
+.ac-art{position:fixed;inset:0;z-index:20;background:#fff;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;transform:translate3d(100%,0,0);visibility:hidden;box-shadow:-18px 0 40px -18px rgba(20,18,24,.35);transition:transform .44s cubic-bezier(.3,.72,.14,1),visibility 0s .44s}
+html.lit .ac-art{transform:none;visibility:visible;transition:transform .44s cubic-bezier(.3,.72,.14,1)}
+/* ses commandes : du verre posé sur la photo, qui reste en haut pendant la lecture */
+.ac-tb{position:sticky;top:0;z-index:3;height:0;display:flex;justify-content:space-between;align-items:flex-start;padding:0 12px}
+/* une fois la photo passée, le texte s'efface en arrivant sous les commandes (le « bord de défilement » d'iOS) */
+.ac-tb::before{content:"";position:absolute;left:0;right:0;top:0;height:78px;background:linear-gradient(180deg,#fff 44%,rgba(255,255,255,0));opacity:0;transition:opacity .2s;pointer-events:none}
+.ac-art.bas .ac-tb::before,.ac-art.nu .ac-tb::before{opacity:1}
+.ac-tb>*{position:relative;margin-top:12px;background:rgba(255,255,255,.74);-webkit-backdrop-filter:blur(14px) saturate(1.8);backdrop-filter:blur(14px) saturate(1.8);box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),0 2px 10px rgba(20,18,24,.16)}
+.ac-bt{width:40px;height:40px;border-radius:50%;display:grid;place-items:center}
+.ac-ou{display:flex;height:40px;border-radius:20px;padding:0 3px}
+.ac-ou button{width:42px;height:40px;display:grid;place-items:center;font-weight:700;font-size:15px;letter-spacing:-.02em}
+.ac-ou button[disabled]{opacity:.3}
+.ac-bt:active,.ac-ou button:active{opacity:.5}
+.ac-ban{height:min(56vw,300px);background:#EFEBE4;overflow:hidden}
+.ac-ban img{width:100%;height:100%;object-fit:cover}
+.ac-f{position:relative;margin-top:-16px;border-radius:16px 16px 0 0;background:#fff;padding:26px 16px calc(124px + env(safe-area-inset-bottom))}
+.ac-art.nu .ac-ban{display:none}.ac-art.nu .ac-f{margin-top:0;border-radius:0;padding-top:74px}
+.ac-f h1{font-size:24px;font-weight:700;line-height:1.2;text-align:center}
+.ac-meta{margin-top:20px;text-align:center;color:#E4032E;font-size:14.5px;line-height:1.25}
+.ac-sep{width:74px;height:1px;background:rgba(20,18,24,.12);margin:18px auto 24px}
+.ac-tx{font-size:var(--tx,15.5px);line-height:1.5;overflow-wrap:break-word}
+.ac-tx>*{margin:0 0 1em}.ac-tx>*:last-child{margin-bottom:0}
+.ac-tx h2{font-size:1.3em;line-height:1.2;font-weight:700;margin-top:1.5em}
+.ac-tx h3,.ac-tx h4,.ac-tx h5,.ac-tx h6{font-size:1.06em;line-height:1.3;font-weight:700;margin-top:1.3em}
+.ac-tx>h2:first-child,.ac-tx>h3:first-child,.ac-tx>h4:first-child,.ac-tx>h5:first-child{margin-top:0}
+.ac-tx a{color:#E4032E;text-decoration:underline;text-underline-offset:2px}
+.ac-tx img,.ac-tx video{max-width:100%;height:auto}
+.ac-tx figure{margin-left:0;margin-right:0}
+.ac-tx figcaption{font-size:.84em;color:#6A6570;margin-top:6px}
+.ac-tx ul,.ac-tx ol{padding-left:1.3em}.ac-tx li{margin:.35em 0}
+.ac-tx blockquote{padding-left:14px;border-left:3px solid #141218;font-weight:500}
+.ac-tx .ac-vd{position:relative;aspect-ratio:16/9;background:#EFEBE4}
+.ac-tx .ac-vd iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.ac-tx table{display:block;max-width:100%;overflow-x:auto;border-collapse:collapse;font-size:.92em}.ac-tx td,.ac-tx th{padding:6px 8px;border:1px solid rgba(20,18,24,.12)}
+/* « Lien copié » */
+.ac-note{position:fixed;z-index:30;left:50%;bottom:calc(112px + env(safe-area-inset-bottom));transform:translate(-50%,8px);padding:10px 16px;border-radius:20px;background:rgba(20,18,24,.9);color:#fff;font-size:14px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+.ac-note.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){.ac,.ac-art,html.lit .ac-art,.ac-s{transition:none}.ac-att *{animation:none!important}}
+</style>
+</head>
+<body>
+<main class="ac ac-att" id="ac">
+  <section class="ac-une" id="une" aria-label="À la une"></section>
+  <div class="ac-ls" id="ls">
+    <div class="ac-r"><span class="ac-v0"></span><div><u style="width:44%"></u><u></u><u style="width:72%"></u></div></div>
+    <div class="ac-r"><span class="ac-v0"></span><div><u style="width:44%"></u><u></u><u style="width:72%"></u></div></div>
+    <div class="ac-r"><span class="ac-v0"></span><div><u style="width:44%"></u><u></u><u style="width:72%"></u></div></div>
+    <div class="ac-r"><span class="ac-v0"></span><div><u style="width:44%"></u><u></u><u style="width:72%"></u></div></div>
+  </div>
+</main>
+
+<article class="ac-art" id="art" aria-hidden="true">
+  <div class="ac-tb">
+    <button class="ac-bt" id="dos" type="button" aria-label="Revenir aux actualités"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="ac-ou">
+      <button id="part" type="button" aria-label="Partager l'article"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3.5M8 7l4-3.5L16 7M6.5 11H5.8A1.3 1.3 0 004.5 12.3v7.4A1.3 1.3 0 005.8 21h12.4a1.3 1.3 0 001.3-1.3v-7.4a1.3 1.3 0 00-1.3-1.3h-.7"/></svg></button>
+      <button id="moins" type="button" aria-label="Texte plus petit">A−</button>
+      <button id="plus" type="button" aria-label="Texte plus grand">A+</button>
+    </div>
+  </div>
+  <div class="ac-ban"><img id="aimg" alt=""></div>
+  <div class="ac-f">
+    <h1 id="at"></h1>
+    <p class="ac-meta" id="am"></p>
+    <div class="ac-sep"></div>
+    <div class="ac-tx" id="ax"></div>
+  </div>
+</article>
+<div class="ac-note" id="note" role="status"></div>
+
+<script>
+(function () {
+  var BASE = 'https://nikoprdn.github.io/RM-test/', DATA = BASE + 'app-actus.json';
+  /* la fenêtre de l'application quand la page y est posée (aperçu, version web) ; la page elle-même sinon */
+  var H = window; try { if (window.parent && window.parent !== window && window.parent.document) H = window.parent; } catch (e) { H = window; }
+  function $(i) { return document.getElementById(i); }
+  var R = document.documentElement, ac = $('ac'), une = $('une'), ls = $('ls'), art = $('art'), note = $('note');
+  var DOUX = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches);
+  var items = [], parId = {}, lu = null, charge = 0;
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function jour(d) { try { return new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return ''; } }
+
+  /* ——— À la une : quatre articles, 5 s chacun ; on passe de l'un à l'autre en glissant le doigt ——— */
+  var N = 0, cur = 0, tm = 0, glisse = 0, x0 = null;
+  function montre(i) {
+    if (!N) return;
+    cur = (i + N) % N;
+    var s = une.querySelectorAll('.ac-s'), p = une.querySelectorAll('.ac-pr i');
+    for (var k = 0; k < N; k++) {
+      s[k].classList.toggle('on', k === cur); s[k].setAttribute('aria-hidden', k === cur ? 'false' : 'true');
+      p[k].classList.remove('va'); p[k].classList.toggle('fait', k < cur);
+    }
+    clearTimeout(tm);
+    if (!DOUX || N < 2 || lu || document.hidden) { p[cur].classList.add('fait'); return; }
+    void p[cur].offsetWidth; p[cur].classList.add('va');          /* le trait se remplit pendant que l'article est à l'écran */
+    tm = setTimeout(function () { montre(cur + 1); }, 5000);
+  }
+  une.addEventListener('pointerdown', function (e) { if (!e.button) x0 = e.clientX; });
+  une.addEventListener('pointerup', function (e) {
+    if (x0 === null) return; var dx = e.clientX - x0; x0 = null;
+    if (Math.abs(dx) > 36 && N > 1) { glisse = Date.now(); montre(cur + (dx < 0 ? 1 : -1)); }
+  });
+  une.addEventListener('pointercancel', function () { x0 = null; });
+  document.addEventListener('visibilitychange', function () { if (N) montre(cur); if (!document.hidden && Date.now() - charge > 6e5) lit(true); });
+
+  /* ——— La page ——— */
+  function peint() {
+    var tete = items.slice(0, 4), reste = items.slice(tete.length), h = '', i;
+    for (i = 0; i < tete.length; i++) {
+      var a = tete[i];
+      h += '<a class="ac-s" href="#a=' + a.id + '" data-id="' + a.id + '" draggable="false">' + (a.img ? '<img src="' + esc(a.img) + '" alt="" draggable="false"' + (i ? ' loading="lazy"' : '') + '>' : '') +
+        '<div><time>' + esc(jour(a.d)) + '</time><h2>' + esc(a.t) + '</h2>' + (a.ex ? '<p>' + esc(a.ex) + '</p>' : '') +
+        (a.au ? '<small><i>' + esc(a.au.charAt(0).toUpperCase()) + '</i>' + esc(a.au) + '</small>' : '') + '</div></a>';
+    }
+    h += '<div class="ac-pr">'; for (i = 0; i < tete.length; i++) h += '<i><b></b></i>'; h += '</div>';
+    une.innerHTML = h; N = tete.length;
+    h = '';
+    for (i = 0; i < reste.length; i++) {
+      var r = reste[i];
+      h += '<a class="ac-r" href="#a=' + r.id + '" data-id="' + r.id + '">' + (r.mini ? '<img src="' + esc(r.mini) + '" alt="" loading="lazy">' : '<span class="ac-v0"></span>') +
+        '<div><time>' + esc(jour(r.d)) + '</time><b>' + esc(r.t) + '</b>' + (r.au ? '<small>' + esc(r.au) + '</small>' : '') + '</div></a>';
+    }
+    ls.innerHTML = h; ac.classList.remove('ac-att'); une.hidden = !N;
+    montre(Math.min(cur, Math.max(0, N - 1)));
+  }
+  function panne() {
+    if (items.length) return;                                      /* on garde ce qui est déjà affiché */
+    ac.classList.remove('ac-att'); une.hidden = true;
+    ls.innerHTML = '<p class="ac-msg">Les actualités ne répondent pas pour l’instant.<button type="button" id="re">Réessayer</button></p>';
+    $('re').addEventListener('click', function () { ls.innerHTML = ''; ac.classList.add('ac-att'); lit(); });
+  }
+  function lit(discret) {
+    fetch(DATA, { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (j) {
+      var l = (j && j.items) || []; if (!l.length) { panne(); return; }
+      var meme = discret && items.length === l.length && items[0].id === l[0].id;
+      items = l; parId = {}; for (var i = 0; i < l.length; i++) parId[l[i].id] = l[i];
+      charge = Date.now(); if (!meme) peint();
+      attendu();
+    }).catch(panne);
+  }
+
+  /* ——— L'article ——— */
+  var TX = [14, 15.5, 17, 19], tx = 1;
+  try { var t0 = +localStorage.getItem('rmTxt'); if (t0 >= 0 && t0 < TX.length && localStorage.getItem('rmTxt') !== null) tx = t0; } catch (e) {}
+  function taille() {
+    art.style.setProperty('--tx', TX[tx] + 'px'); $('moins').disabled = tx === 0; $('plus').disabled = tx === TX.length - 1;
+    try { localStorage.setItem('rmTxt', tx); } catch (e) {}
+  }
+  /* le texte vient de notre WordPress, déjà nettoyé par le site ; on n'y laisse quand même ni script ni mise en forme en ligne */
+  function propre(html) {
+    var t = document.createElement('template'); t.innerHTML = html || ''; var f = t.content, i, l;
+    l = f.querySelectorAll('script,style,link,meta,form,input,button,select,textarea,object,embed,noscript'); for (i = 0; i < l.length; i++) l[i].remove();
+    l = f.querySelectorAll('*');
+    for (i = 0; i < l.length; i++) {
+      var el = l[i], at = [].slice.call(el.attributes);
+      for (var k = 0; k < at.length; k++) {
+        var n = at[k].name.toLowerCase();
+        if (n.indexOf('on') === 0 || n === 'style' || n === 'class' || n === 'id' || n === 'srcdoc' || n === 'width' || n === 'height') el.removeAttribute(at[k].name);
+        else if ((n === 'href' || n === 'src') && /^\s*javascript:/i.test(at[k].value)) el.removeAttribute(at[k].name);
+      }
+      if (el.tagName === 'A') { el.setAttribute('target', '_blank'); el.setAttribute('rel', 'noopener'); }
+      if (el.tagName === 'IMG') { el.setAttribute('loading', 'lazy'); el.setAttribute('decoding', 'async'); }
+    }
+    l = f.querySelectorAll('iframe');
+    for (i = 0; i < l.length; i++) {
+      if (!/^https:\/\//i.test(l[i].getAttribute('src') || '')) { l[i].remove(); continue; }
+      var b = document.createElement('div'); b.className = 'ac-vd'; l[i].setAttribute('loading', 'lazy'); l[i].setAttribute('allowfullscreen', '');
+      l[i].parentNode.insertBefore(b, l[i]); b.appendChild(l[i]);
+    }
+    return f;
+  }
+  function ouvre(id, parHist) {
+    var a = parId[id]; if (!a) return;
+    $('at').textContent = a.t;
+    $('am').innerHTML = 'Rédigé le ' + esc(jour(a.d)) + (a.au ? '<br>' + esc(a.au) : '');
+    art.classList.toggle('nu', !a.img); if (a.img) { $('aimg').src = a.img; $('aimg').alt = a.alt || ''; } else $('aimg').removeAttribute('src');
+    var ax = $('ax'); ax.textContent = ''; ax.appendChild(a.html ? propre(a.html) : document.createTextNode(a.ex || ''));
+    art.scrollTop = 0; art.classList.remove('bas'); lu = id; R.classList.add('lit'); art.setAttribute('aria-hidden', 'false'); clearTimeout(tm);
+    /* une entrée d'historique : le retour du téléphone ou du navigateur referme l'article au lieu de quitter la page */
+    if (!parHist) { try { history.pushState({ rmArt: id }, ''); } catch (e) {} }
+  }
+  function ferme(parHist) {
+    if (!lu) return; lu = null;
+    R.classList.remove('lit'); art.setAttribute('aria-hidden', 'true'); montre(cur);
+    if (!parHist) { try { if (history.state && history.state.rmArt) history.back(); } catch (e) {} }
+  }
+  window.addEventListener('popstate', function (e) { var s = e.state; if (s && s.rmArt && parId[s.rmArt]) ouvre(s.rmArt, true); else ferme(true); });
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('a[data-id]') : null; if (!a) return;
+    e.preventDefault(); if (Date.now() - glisse < 400) return;      /* la fin d'un glissé sur « à la une » */
+    ouvre(+a.getAttribute('data-id') || a.getAttribute('data-id'));
+  });
+  art.addEventListener('scroll', function () { art.classList.toggle('bas', art.scrollTop > $('aimg').parentNode.offsetHeight - 74); }, { passive: true });
+  $('dos').addEventListener('click', function () { ferme(false); });
+  $('moins').addEventListener('click', function () { if (tx > 0) { tx--; taille(); } });
+  $('plus').addEventListener('click', function () { if (tx < TX.length - 1) { tx++; taille(); } });
+  var tn = 0;
+  function dit(m) { note.textContent = m; note.classList.add('on'); clearTimeout(tn); tn = setTimeout(function () { note.classList.remove('on'); }, 1700); }
+  function copie(u) {
+    try { navigator.clipboard.writeText(u).then(function () { dit('Lien copié'); }, function () { window.open(u, '_blank'); }); } catch (e) { window.open(u, '_blank'); }
+  }
+  $('part').addEventListener('click', function () {
+    var a = parId[lu]; if (!a) return;
+    var d = { title: a.t, url: a.lien }, n = null;
+    try { if (H.navigator && H.navigator.share) n = H.navigator; } catch (e) {}
+    if (!n && navigator.share) n = navigator;
+    if (!n) { copie(a.lien); return; }
+    try { n.share(d).catch(function (err) { if (!err || err.name !== 'AbortError') copie(a.lien); }); } catch (e) { copie(a.lien); }
+  });
+  taille();
+
+  /* un article demandé d'ailleurs (une carte de l'accueil, une adresse en #a=…) s'ouvre à l'arrivée */
+  function attendu() {
+    var id = null;
+    try { if (H.__rmArt) { id = H.__rmArt; H.__rmArt = null; } } catch (e) {}
+    if (!id) { var m = /[#&]a=(\d+)/.exec(location.hash || ''); if (m) id = m[1]; }
+    if (id && !lu && parId[id]) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} ouvre(+id || id); }
+  }
+  lit();
+})();
+</script>
+<script src="https://nikoprdn.github.io/RM-test/app-barre.js" data-tab="actualites" defer></script>
+</body>
+</html>
