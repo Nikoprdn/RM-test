@@ -169,6 +169,11 @@
       /* les pages qui défilent (transitions de vue). La barre a son propre calque, fixe, au-dessus ; tout le reste
          de l'écran est la page : l'ancienne image et la nouvelle se poussent. d, g : d'un onglet à l'autre (bande) ;
          av : on entre dans une page (elle vient par la droite, par-dessus) ; ar : on en revient ; f : simple fondu. */
+      /* GoodBarber retire la page elle-même des transitions (« :root{view-transition-name:none} » dans sa feuille) : sans la
+         ligne qui suit, seules la barre et la zone de titre se fondaient et la page changeait d'un coup. C'est ce qui s'est
+         passé du 28 au 29 décembre — le glissement n'avait été regardé que sur le banc d'essai, où cette règle n'existe pas.
+         Vérifier dans l'aperçu réel que « old(root) » et « new(root) » figurent bien parmi les animations en cours. */
+      'html.rmb-vt{view-transition-name:root!important}' +
       'html.rmb-vt .rmb{view-transition-name:rmb-barre}' +
       '@keyframes rmb-ad{from{opacity:0;transform:translateX(26px)}}@keyframes rmb-ag{from{opacity:0;transform:translateX(-26px)}}@keyframes rmb-af{from{opacity:0}}' +
       'html.rmb-a-av .tbgl-main{animation:rmb-ad .44s cubic-bezier(.3,.72,.14,1) both}html.rmb-a-ar .tbgl-main{animation:rmb-ag .44s cubic-bezier(.3,.72,.14,1) both}html.rmb-a-f .tbgl-main{animation:rmb-af .36s ease-out both}' +
