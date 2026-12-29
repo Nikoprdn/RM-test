@@ -158,6 +158,10 @@
     /* fenêtre de l'application : les pages de GoodBarber défilent avec elle, on leur garde la même place en bas,
        dans la couleur de la page (--rmb-fond) pour que le verre ne révèle pas une bande d'une autre teinte */
     (HOTE ? 'html.rmb-natif body{padding-bottom:' + PAD + ';background-color:var(--rmb-fond)!important}' +
+      /* l'accueil sans la zone de titre (29 décembre : « Je me demande si ça sert à quelque chose de garder le petit
+         logo en début de page. Tu peux l'enlever. »). GoodBarber n'a pas de réglage pour la retirer : on la masque,
+         et la page prend sa rangée (nav-top, la ligne de grille que GoodBarber emploie pour ses en-têtes transparents) */
+      'html.rmb-sanstete .tbgl-header{display:none!important}html.rmb-sanstete .tbgl-main{grid-row-start:nav-top!important;box-sizing:border-box;padding-top:env(safe-area-inset-top)}' +
       /* changement d'onglet : la page sort, puis la suivante entre, en fondu et d'un léger pas dans le sens du trajet */
       'html.rmb-sort .tbgl-main,html.rmb-attend .tbgl-main{opacity:0;transform:translate3d(var(--rmb-dx,0),0,0)}html.rmb-sort .tbgl-header,html.rmb-attend .tbgl-header{opacity:0}' +
       'html.rmb-sort .tbgl-main,html.rmb-sort .tbgl-header{transition:opacity .16s ease-in,transform .16s ease-in}html.rmb-attend .tbgl-main,html.rmb-attend .tbgl-header{transition:none}' +
@@ -188,6 +192,7 @@
   /* où l'on est, dans la fenêtre de l'application : l'adresse de la page donne l'onglet */
   var PV = location.pathname.match(/^\/pview\/[^\/]+\//), BASE = HOTE ? (PV ? PV[0] : '/') : '';
   function slug() { var p = location.pathname; return (p.indexOf(BASE) === 0 ? p.slice(BASE.length) : p).split('/')[0]; }
+  function accueilIci() { var s = slug(); return s === '' || s === 'accueil'; }
   function onglet() {
     if (!HOTE) return ACT;
     var s = slug(); if (!s) return 'accueil';
@@ -304,6 +309,7 @@
       marque(); if (!enVue) ici = lieu(location.pathname);
       var fs = cadres();
       document.documentElement.classList.toggle('rmb-natif', !fs.length);
+      document.documentElement.classList.toggle('rmb-sanstete', accueilIci());
       if (!fs.length) fondNatif();
       /* les pages sur mesure qui ne chargent pas ce fichier reçoivent la même place en bas */
       for (var i = 0; i < fs.length; i++) {
@@ -472,6 +478,7 @@
     var sortie = document.getElementById('main-outlet-container'), tArr = 0;
     if (sortie && window.MutationObserver) new MutationObserver(function (ms) {
       var R = document.documentElement, ajout = false;
+      R.classList.toggle('rmb-sanstete', accueilIci());                        /* la zone de titre suit la page, sans attendre */
       if (enVue || R.classList.contains('rmb-vt')) return;                     /* un défilement s'en charge déjà */
       for (var i = 0; i < ms.length; i++) if (ms[i].addedNodes.length) ajout = true;
       var vers = lieu(location.pathname), de = ici || vers;

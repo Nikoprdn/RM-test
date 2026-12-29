@@ -245,6 +245,8 @@ libre au-dessus de la barre a été mis en ligne le même jour puis retiré (« 
 répétait le titre de la ligne de la radio. Le sommaire (Podcasts, Actualités, Jeux, Favoris) est retiré : « si nous avons les boutons en bas, nous
 n'avons plus besoin du menu ». La barre porte donc Accueil · Podcasts · [sigle] · Actualités · Jeux. Détails et pièges :
 `app/README.md`. Non retenues : B « Monaco en grand », C « deux cartes à la fois ».
+Le 29 décembre, le petit logo du haut de l'accueil est retiré à sa demande (« Tu peux l'enlever ») : la zone de titre de
+GoodBarber est masquée sur l'accueil par `app-barre.js` (aperçu et version web ; GoodBarber n'a pas de réglage pour ça).
 
 ---
 

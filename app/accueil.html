@@ -25,7 +25,8 @@ img{display:block}
 /* fond crème uni : l'en-tête de GoodBarber se fond dans la page (piste D, 22 novembre) */
 /* la place de la barre du bas est gardée ici, une seule fois (la barre en ajoute une au corps de page : on la retire) */
 html>body{padding-bottom:0!important}
-.pg{position:relative;z-index:1;min-height:100%;display:flex;flex-direction:column;padding:6px 14px calc(108px + env(safe-area-inset-bottom))}
+/* en haut : 14 px depuis le 29 décembre, la zone de titre de GoodBarber (le petit logo) n'étant plus affichée sur l'accueil */
+.pg{position:relative;z-index:1;min-height:100%;display:flex;flex-direction:column;padding:14px 14px calc(108px + env(safe-area-inset-bottom))}
 
 /* les quatre radios */
 .ls{display:flex;flex-direction:column;gap:8px}
@@ -66,8 +67,8 @@ html>body{padding-bottom:0!important}
 @keyframes pop{0%{transform:scale(.97)}55%{transform:scale(1.015)}100%{transform:none}}
 
 /* à la une (28 décembre) : une grande carte par contenu du moment (le jeu en cours, la dernière émission, l'actualité,
-   le dernier mix). Elle prend la hauteur qui reste, entre 118 et 310 px ; on la fait glisser, et elle défile seule. */
-.une{flex:1 1 0;min-height:138px;max-height:330px;display:flex;flex-direction:column;margin:14px -14px 0}
+   le dernier mix). Elle prend la hauteur qui reste, entre 118 et 350 px ; on la fait glisser, et elle défile seule. */
+.une{flex:1 1 0;min-height:138px;max-height:370px;display:flex;flex-direction:column;margin:14px -14px 0}
 .une[hidden]{display:none}
 .une-r{position:relative;flex:1 1 0;min-height:0;display:flex;gap:10px;padding:0 14px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-padding-left:14px;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .une-r::-webkit-scrollbar{display:none}
