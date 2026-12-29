@@ -1,0 +1,36 @@
+# Le trafic vers et depuis Monaco, relevé chez TomTom et publié pour l'application (branche « data », trafic.json).
+# Le script décide lui-même, à l'heure de Paris, s'il relève ou non : voir .github/scripts/trafic.mjs.
+name: Trafic
+on:
+  schedule:
+    - cron: '*/10 4-20 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/scripts/trafic.mjs', '.github/workflows/trafic.yml']
+permissions:
+  contents: write
+concurrency:
+  group: trafic
+  cancel-in-progress: false
+jobs:
+  releve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Relever les temps de trajet
+        run: node .github/scripts/trafic.mjs
+        env:
+          TOMTOM_KEY: ${{ secrets.TOMTOM_KEY }}
+      - name: Publier
+        if: hashFiles('trafic.json') != ''
+        run: |
+          mkdir pub && cp trafic.json pub/ && cd pub
+          git init -q -b data
+          git config user.name "Radio Monaco" && git config user.email "actions@users.noreply.github.com"
+          git add trafic.json && git commit -qm "Trafic $(date -u +%FT%TZ)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" data
