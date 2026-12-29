@@ -37,13 +37,22 @@
      s'installe dans cette fenêtre, au-dessus de tout, une fois pour toutes. Elle reste donc sur les pages de
      GoodBarber (Actualités, Recherche, Réglages, Favoris, articles) et sur les lecteurs ;
    - quand la page est seule dans sa fenêtre (application native), la barre se pose dans la page.
+   29 décembre, 12 h 46 — « Je n'ai toujours pas la barre en bas sur toutes les pages. Je te rappelle que c'est notre
+   seul et unique lieu de navigation. » La barre ne s'installait dans la fenêtre de l'application que lorsqu'une page
+   sur mesure la chargeait : en rechargeant l'aperçu sur une page de GoodBarber (Actualités, un article, Recherche),
+   aucune page sur mesure ne passait, donc pas de barre — et plus aucun moyen de naviguer. Désormais l'application
+   la charge elle-même, sur toutes ses pages, depuis Paramètres › Balise HEAD du back-office :
+   <script src="https://nikoprdn.github.io/RM-test/app-barre.js?hote=1" data-host="1" defer></script>
+   (« ?hote=1 » dit la même chose que data-host, au cas où l'attribut se perdrait en route). Elle attend alors que
+   l'application ait monté sa page avant de s'installer. Les pages sur mesure continuent de la charger : c'est ce
+   qui la pose dans l'application native, et c'est sans effet quand elle est déjà là.
    Chargée par les pages sur mesure :
    <script src="https://nikoprdn.github.io/RM-test/app-barre.js" data-tab="accueil" defer></script>
    (data-tab : accueil | podcasts | jeux ; Actualités est une page de GoodBarber, reconnue à son adresse). Une seule source : corriger ici corrige toutes les pages. */
 (function () {
   var me = document.currentScript || document.querySelector('script[src*="app-barre.js"]');
   var SRC = (me && me.src) || 'https://nikoprdn.github.io/RM-test/app-barre.js';
-  var HOTE = !!(me && me.getAttribute('data-host'));           /* on tourne dans la fenêtre de l'application */
+  var HOTE = !!(me && me.getAttribute('data-host')) || /[?&]hote\b/.test(SRC) || !!document.querySelector('gb-root');   /* on tourne dans la fenêtre de l'application */
   var ACT = (me && me.getAttribute('data-tab')) || '';
   var PAD = 'calc(108px + env(safe-area-inset-bottom))';       /* la place à garder libre en bas de chaque page */
   /* ce que la barre demande aux pages : de la place en bas. !important, parce que GoodBarber remet à zéro le bas du
@@ -80,6 +89,8 @@
   }
 
   if (window.__rmBarre) return; window.__rmBarre = 1;
+  if (HOTE) window.__rmBarreHote = 1;                            /* les pages sur mesure n'ont plus à l'installer */
+  function demarre() {
   /* sections GoodBarber de TEST NICOLAS : identifiant et adresse dans l'aperçu */
   var TABS = [
     { k: 'accueil', t: 'Accueil', sec: 79622242, slug: 'accueil' },
@@ -557,4 +568,12 @@
     barB.addEventListener('pointerup', function (e) { lache(e, false); });
     barB.addEventListener('pointercancel', function (e) { lache(e, true); });
   }
+  }
+  /* Chargée depuis la balise <head>, la barre arrive avant que l'application ait monté sa page : on attend qu'elle
+     y soit (15 s au plus), sinon la couleur de fond relevée serait fausse et la sortie des pages introuvable. */
+  if (!HOTE) { demarre(); return; }
+  (function attend(n) {
+    if ((document.body && document.getElementById('main-outlet-container')) || n > 150) demarre();
+    else setTimeout(function () { attend(n + 1); }, 100);
+  })(0);
 })();

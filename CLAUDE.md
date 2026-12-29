@@ -265,6 +265,17 @@ glissement annoncé le 28 n'avait été regardé que sur le banc d'essai. `app-b
 temps du passage. Contrôle obligatoire dans l'aperçu réel après toute retouche des transitions : `::view-transition-old(root)`
 et `::view-transition-new(root)` doivent figurer dans `document.getAnimations()`, et leur `transform` doit bouger (mesuré :
 l'ancienne page part de 0 à −437 px, la nouvelle arrive de +329 à +3 px en 0,35 s, sur un écran de 440 px).
+**La barre est chargée par l'application elle-même (29 décembre, 12 h 46)** : « Je n'ai toujours pas la barre en bas sur
+toutes les pages. Je te rappelle que c'est notre seul et unique lieu de navigation. » Jusque-là, seule une page sur mesure
+l'installait dans la fenêtre de l'application : en rechargeant l'aperçu sur une page de GoodBarber (Actualités, un article,
+Recherche — l'adresse de l'aperçu suit la page, `/manage/preview/actualites`), aucune page sur mesure ne passait, donc pas de
+barre et plus aucun moyen de naviguer. Désormais : back-office › Paramètres › **Balise HEAD**, une ligne
+`<script src="https://nikoprdn.github.io/RM-test/app-barre.js?hote=1" data-host="1" defer></script>`. Ne pas la retirer.
+Contrôle à refaire après toute retouche de la barre : ouvrir l'aperçu **directement** sur `/manage/preview/actualites`, sur un
+article et sur `/manage/preview/recherche` — la barre doit y être sans passer par l'accueil. Reste hors d'atteinte :
+l'application native (iPhone, Android), où les pages de GoodBarber sont des écrans natifs qu'aucun script n'atteint ; là, la
+barre n'existe que sur nos pages sur mesure. Pour l'y avoir partout, il faut que toutes les pages soient les nôtres
+(Actualités et ses articles à refaire en page sur mesure) — à décider avec Nicolas.
 
 ---
 
