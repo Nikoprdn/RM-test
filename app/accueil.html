@@ -278,6 +278,10 @@ function read(r) {
 }
 
 /* ——— la ligne du jour : la météo de Monaco et le trafic (fichier publié par le dépôt, branche « data ») ——— */
+/* 29 décembre, 10 h : « Reprenons le chantier météo et trafic plus tard. Cache-le pour l'instant. » La ligne reste
+   écrite, elle n'est plus ni chargée ni affichée ; les relevés planifiés sont suspendus eux aussi. Pour la rallumer :
+   SERVICE à true ici, et la planification dans .github/workflows/trafic.yml. */
+var SERVICE = false;
 var TRN = { 'nice-a8': ['Nice', 'A8'], 'nice-basse': ['Nice', 'basse corniche'], 'nice-moyenne': ['Nice', 'moyenne corniche'], menton: ['Menton', ''], vintimille: ['Vintimille', ''] };
 var LIEUX = { Nice: [43.6975, 7.2702], Menton: [43.7765, 7.504], Vintimille: [43.791, 7.608] }, ICI = [43.7347, 7.4206];
 var TR = [], MT = null, trSens = new Date().getHours() < 13 ? 'vers' : 'depuis', trI = 0, trT = 0, trOu = '', geoOn = false;
@@ -347,8 +351,8 @@ $('jrg').addEventListener('click', function (e) {
   if (geoOn) { geoOn = false; trOu = ''; geoNote(0); trSens = new Date().getHours() < 13 ? 'vers' : 'depuis'; trI = 0; trPeint(); } else geoLire();
 });
 /* déjà acceptée une autre fois : on la relit sans rien redemander (jamais de fenêtre d'autorisation sans geste) */
-try { if (localStorage.getItem('rmGeo') === '1' && navigator.permissions) navigator.permissions.query({ name: 'geolocation' }).then(function (s) { if (s.state === 'granted') geoLire(); }).catch(function () {}); } catch (e) {}
-trLire(); var trA = setInterval(trSuite, 4500), trB = setInterval(trLire, 3e5);
+try { if (SERVICE && localStorage.getItem('rmGeo') === '1' && navigator.permissions) navigator.permissions.query({ name: 'geolocation' }).then(function (s) { if (s.state === 'granted') geoLire(); }).catch(function () {}); } catch (e) {}
+var trA = 0, trB = 0; if (SERVICE) { trLire(); trA = setInterval(trSuite, 4500); trB = setInterval(trLire, 3e5); }
 window.addEventListener('pagehide', function () { clearInterval(trA); clearInterval(trB); clearTimeout(trT); });
 
 /* ——— à la une : une grande carte par contenu du moment, qui défile seule ——— */

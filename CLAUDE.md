@@ -252,6 +252,13 @@ Le même jour, l'application devient aussi « de service » : en haut de l'accue
 Monaco (« Pour la météo prend celle de Monaco » ; MET Norway, sans compte) et la flèche de position (« ça marche pour le
 trafic version simple » : le téléphone retient le point de départ le plus proche, la position ne quitte pas l'appareil).
 Reste la page de détail, et le crédit des sources à afficher (TomTom, MET Norway). Voir `app/README.md`.
+**Mis en sommeil le 29 décembre à 10 h** (« Reprenons le chantier météo et trafic plus tard. Cache-le pour l'instant. ») :
+la ligne est écrite mais éteinte (`SERVICE = false` dans `app/accueil.html`), les relevés planifiés sont en commentaire.
+Ne pas la rallumer sans qu'il le demande.
+Dans l'aperçu du back-office, `app-barre.js` réduit le téléphone simulé pour qu'il tienne dans la fenêtre : sans cela sa
+barre tombait sous le bord, et Nicolas a rappelé deux fois qu'elle doit « rester en premier plan de toutes les pages ».
+Transitions (même jour, « encore mieux », « très agréable à utiliser ») : départ plus tôt, 0,44 s, et la zone de titre
+garde sa place en se fondant au lieu de glisser avec la page.
 
 ---
 

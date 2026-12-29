@@ -131,7 +131,7 @@
     /* pendant un passage de page, le verre se densifie : l'image que le navigateur prend alors de la barre n'a pas
        le flou de ce qui est derrière, et un verre presque plein ne le laisse pas voir. Il redevient verre ensuite. */
     '.rmb-b::before,.rmb-p::before{content:"";position:absolute;z-index:-1;inset:0;border-radius:inherit;background:var(--dn);opacity:0;transition:opacity .45s ease-out;pointer-events:none}' +
-    '.rmb.dense .rmb-b::before,.rmb.dense .rmb-p::before{opacity:1;transition-duration:.1s}' +
+    '.rmb.dense .rmb-b::before,.rmb.dense .rmb-p::before{opacity:1;transition-duration:.05s}' +
     '.rmb a{position:relative;z-index:1;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--t);font-size:11px;font-weight:500;line-height:1.15;text-decoration:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;transition:color .3s}' +
     '.rmb a svg{display:block}.rmb a:active{opacity:.6}.rmb.glisse a:active{opacity:1}.rmb a,.rmb-p{-webkit-user-select:none;user-select:none;-webkit-user-drag:none}' +
     /* l'onglet actif : une pastille de verre, qui glisse d'un onglet à l'autre (posée par pose(), plus bas) ;
@@ -173,12 +173,16 @@
       '@keyframes rmb-ad{from{opacity:0;transform:translateX(26px)}}@keyframes rmb-ag{from{opacity:0;transform:translateX(-26px)}}@keyframes rmb-af{from{opacity:0}}' +
       'html.rmb-a-av .tbgl-main{animation:rmb-ad .44s cubic-bezier(.3,.72,.14,1) both}html.rmb-a-ar .tbgl-main{animation:rmb-ag .44s cubic-bezier(.3,.72,.14,1) both}html.rmb-a-f .tbgl-main{animation:rmb-af .36s ease-out both}' +
       'html.rmb-a-av .tbgl-header,html.rmb-a-ar .tbgl-header,html.rmb-a-f .tbgl-header{animation:rmb-af .36s ease-out both}' +
-      '::view-transition-group(rmb-barre){animation-duration:.5s}::view-transition-old(root),::view-transition-new(root){animation-duration:.32s}' +
+      '::view-transition-group(rmb-barre){animation-duration:.44s}::view-transition-old(root),::view-transition-new(root){animation-duration:.32s}' +
+      /* 29 décembre (« travailler encore mieux les transitions », « très agréable à utiliser ») : la zone de titre a sa propre
+         couche, elle ne glisse plus avec la page — elle reste en place et son contenu se fond, comme la barre du haut d'iOS ;
+         le passage part plus tôt (50 ms au lieu de 100) et dure 0,44 s au lieu de 0,52 */
+      'html.rmb-vt .tbgl-header{view-transition-name:rmb-tete}::view-transition-group(rmb-tete){animation-duration:.3s}::view-transition-old(rmb-tete),::view-transition-new(rmb-tete){animation-duration:.26s}' +
       '@keyframes rmb-sg{to{transform:translateX(-100%)}}@keyframes rmb-sd{to{transform:translateX(100%)}}@keyframes rmb-ed{from{transform:translateX(100%)}}@keyframes rmb-eg{from{transform:translateX(-100%)}}' +
       '@keyframes rmb-rec{to{transform:translateX(-24%);filter:brightness(.84)}}@keyframes rmb-rev{from{transform:translateX(-24%);filter:brightness(.84)}}' +
       'html.rmb-s-d::view-transition-old(root),html.rmb-s-d::view-transition-new(root),html.rmb-s-g::view-transition-old(root),html.rmb-s-g::view-transition-new(root),' +
       'html.rmb-s-av::view-transition-old(root),html.rmb-s-av::view-transition-new(root),html.rmb-s-ar::view-transition-old(root),html.rmb-s-ar::view-transition-new(root)' +
-      '{mix-blend-mode:normal;animation-duration:.52s;animation-timing-function:cubic-bezier(.3,.72,.14,1);animation-fill-mode:both}' +
+      '{mix-blend-mode:normal;animation-duration:.44s;animation-timing-function:cubic-bezier(.3,.72,.14,1);animation-fill-mode:both}' +
       'html.rmb-s-d::view-transition-old(root){animation-name:rmb-sg}html.rmb-s-d::view-transition-new(root){animation-name:rmb-ed}' +
       'html.rmb-s-g::view-transition-old(root){animation-name:rmb-sd}html.rmb-s-g::view-transition-new(root){animation-name:rmb-eg}' +
       'html.rmb-s-av::view-transition-old(root){animation-name:rmb-rec}html.rmb-s-av::view-transition-new(root){animation-name:rmb-ed;box-shadow:-18px 0 40px -18px rgba(20,18,24,.35)}' +
@@ -304,7 +308,23 @@
     try { s = surface(document, window.innerWidth * .5, window.innerHeight - bar.offsetHeight - 26, true); } catch (e) {}
     document.documentElement.style.setProperty('--rmb-fond', s && s.el !== document.body && s.el !== document.documentElement ? s.c : FOND0);
   }
+  /* l'aperçu du back-office (/manage/preview/) : le téléphone simulé est souvent plus haut que la fenêtre, et sa barre
+     tombait sous le bord — il fallait faire défiler la page de GoodBarber pour la voir, et la molette emportait tout le
+     téléphone. On le réduit pour qu'il tienne en entier (29 décembre : « la barre du bas est la véritable barre de
+     navigation. Il faut qu'elle reste en premier plan de toutes les pages. Le scroll passe derrière et n'a aucune
+     incidence sur la barre »). Dans l'application elle-même, la barre est fixée à l'écran : rien à ajuster. */
+  function ajuste() {
+    try {
+      var W = window.parent; if (W === window || W.location.pathname.indexOf('/manage/preview') !== 0) return;
+      var c = W.document.getElementById('container-preview'); if (!c) return;
+      var z0 = parseFloat(c.style.zoom) || 1, r = c.getBoundingClientRect();
+      var z = Math.max(.5, Math.min(1, (W.innerHeight - r.top - 14) / (r.height / z0)));
+      z = Math.floor(z * 100) / 100;
+      if (z < z0 - .005 || z > z0 + .03) c.style.zoom = z < 1 ? z : '';       /* on ne retouche que pour une vraie différence */
+    } catch (e) {}
+  }
   function veille() {
+    if (HOTE) ajuste();
     if (HOTE) {
       marque(); if (!enVue) ici = lieu(location.pathname);
       var fs = cadres();
@@ -400,7 +420,7 @@
       var fini = function () { if (moi === serie) { enVue = null; range(); } };      /* un passage plus récent garde ses réglages */
       if (v.ready && v.ready.catch) v.ready.catch(function () {});
       v.finished.then(fini, fini);
-    }, 100);
+    }, 50);
   }
   /* sans transitions de vue : le fondu d'avant (la page sort, la suivante attend d'être prête, puis entre) */
   function passe(pousse, dir) {

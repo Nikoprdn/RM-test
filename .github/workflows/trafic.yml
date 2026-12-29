@@ -1,13 +1,15 @@
 # Le trafic vers et depuis Monaco (TomTom) et la météo de Monaco (MET Norway), publiés pour l'application (branche « data », trafic.json).
 # Le script décide lui-même, à l'heure de Paris, s'il relève ou non : voir .github/scripts/trafic.mjs.
 name: Trafic
+# Suspendu le 29 décembre à 10 h, à la demande de Nicolas (« Reprenons le chantier météo et trafic plus tard ») : la
+# planification est en commentaire pour ne pas consommer le quota TomTom. La remettre pour relancer les relevés.
 on:
-  schedule:
-    - cron: '*/10 * * * *'
+  # schedule:
+  #   - cron: '*/10 * * * *'
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/scripts/trafic.mjs', '.github/workflows/trafic.yml']
+    paths: ['.github/scripts/trafic.mjs']
 permissions:
   contents: write
 concurrency:
