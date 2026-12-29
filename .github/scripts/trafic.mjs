@@ -22,7 +22,8 @@ if (!ESSAI && !pointe && !creux) { console.log(`Pas de relevé à ${h.hour} h ${
 const MONACO = [43.7347, 7.4206];             // le port Hercule, boulevard Albert-Ier
 const NICE = [43.6975, 7.2702];               // place Masséna
 const AXES = [
-  { id: 'nice-a8', nom: 'Nice, par l’A8', de: NICE, via: [[43.7533, 7.389]] },
+  // l'A8 : un point pris sur l'itinéraire lui-même, à mi-distance, un par sens (chaque chaussée a le sien)
+  { id: 'nice-a8', nom: 'Nice, par l’A8', de: NICE, via: [[43.7438, 7.34636]], retour: [[43.74304, 7.34316]] },
   { id: 'nice-basse', nom: 'Nice, par la basse corniche', de: NICE, via: [[43.7055, 7.3105], [43.7183, 7.357], [43.7215, 7.404]] },
   { id: 'nice-moyenne', nom: 'Nice, par la moyenne corniche', de: NICE, via: [[43.7291, 7.3597]] },
   { id: 'menton', nom: 'Menton', de: [43.7765, 7.504], via: [] },
@@ -48,12 +49,6 @@ async function trajet(points, detail) {
     const n = {};
     for (const i of (route.guidance && route.guidance.instructions) || []) for (const x of i.roadNumbers || []) n[x] = 1;
     out.routes = Object.keys(n).join(' ');
-    // le point à mi-distance de l'itinéraire, pour s'en servir de point de passage
-    const pts = route.legs.flatMap((l) => l.points), d = [0];
-    const dist = (a, b) => Math.hypot((a.latitude - b.latitude) * 111.2, (a.longitude - b.longitude) * 80.4);
-    for (let i = 1; i < pts.length; i++) d.push(d[i - 1] + dist(pts[i - 1], pts[i]));
-    const m = pts[d.findIndex((x) => x >= d[d.length - 1] / 2)];
-    out.milieu = [+m.latitude.toFixed(5), +m.longitude.toFixed(5)];
   }
   return out;
 }
@@ -61,21 +56,14 @@ async function trajet(points, detail) {
 const axes = [];
 for (const a of AXES) {
   const aller = [a.de, ...a.via, MONACO], x = { id: a.id, nom: a.nom };
-  for (const [sens, pts] of [['vers', aller], ['depuis', [...aller].reverse()]]) {
+  const retour = [MONACO, ...(a.retour || [...a.via].reverse()), a.de];
+  for (const [sens, pts] of [['vers', aller], ['depuis', retour]]) {
     try { x[sens] = await trajet(pts, ESSAI); } catch (e) { console.error(a.id, sens, e.message); }
   }
   if (x.vers || x.depuis) axes.push(x);
   if (ESSAI) console.log(a.id.padEnd(13), 'vers', JSON.stringify(x.vers), '| depuis', JSON.stringify(x.depuis));
 }
-if (ESSAI) {            // l'A8 : l'itinéraire libre, son point à mi-distance, et le même itinéraire tenu par ce point
-  for (const [sens, pts] of [['vers', [NICE, MONACO]], ['depuis', [MONACO, NICE]]]) {
-    try {
-      const l = await trajet(pts, true), v = await trajet([pts[0], l.milieu, pts[1]], true);
-      console.log('essai A8', sens, 'milieu', JSON.stringify(l.milieu), '| libre', l.km, 'km', l.min, 'min', l.routes, '| tenu', v.km, 'km', v.min, 'min', v.routes);
-    } catch (e) { console.error(sens, e.message); }
-  }
-}
 if (!axes.length) { console.error('Aucun trajet calculé : rien n’est publié.'); process.exit(1); }
-for (const x of axes) for (const s of ['vers', 'depuis']) if (x[s]) { delete x[s].routes; delete x[s].milieu; }
+for (const x of axes) for (const s of ['vers', 'depuis']) if (x[s]) delete x[s].routes;
 writeFileSync('trafic.json', JSON.stringify({ maj: new Date().toISOString(), source: 'TomTom', axes }));
 console.log(`Relevé de ${h.hour} h ${h.minute} : ${axes.length} axes.`);

@@ -66,6 +66,18 @@ html>body{padding-bottom:0!important}
 .r.pop{animation:pop .55s cubic-bezier(.2,.8,.2,1)}
 @keyframes pop{0%{transform:scale(.97)}55%{transform:scale(1.015)}100%{transform:none}}
 
+/* la ligne du jour (29 décembre) : le trafic vers Monaco le matin, depuis Monaco l'après-midi, un axe après l'autre.
+   Tout en haut, sans carte : une ligne de texte et un filet. Au toucher, on change de sens. Elle ne s'affiche que si
+   le relevé a moins de 45 minutes (rien la nuit) : pas de chiffre périmé. */
+.jr{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;width:calc(100% - 12px);height:38px;margin:-8px 6px 8px;padding:0 2px;border:0;border-bottom:1px solid rgba(20,18,24,.1);background:none;font:inherit;font-size:14.5px;color:#141218;text-align:left;cursor:pointer}
+.jr[hidden]{display:none}
+.jr-s{flex:none;font-weight:600}
+.jr-v{min-width:0;display:flex;align-items:center;gap:8px;transition:opacity .35s}
+.jr-v.va{opacity:0}
+.jr-v i{flex:none;width:8px;height:8px;border-radius:50%;background:#93C01F}
+.jr-v i.tro{background:#F59C00}.jr-v i.trr{background:#E4032E}
+.jr-v em{min-width:0;font-style:normal;color:#6A6570;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jr-v b{flex:none;font-weight:600}
 /* à la une (28 décembre) : une grande carte par contenu du moment (le jeu en cours, la dernière émission, l'actualité,
    le dernier mix). Elle prend la hauteur qui reste, entre 118 et 350 px ; on la fait glisser, et elle défile seule. */
 .une{flex:1 1 0;min-height:138px;max-height:370px;display:flex;flex-direction:column;margin:14px -14px 0}
@@ -110,6 +122,7 @@ html>body{padding-bottom:0!important}
 </head>
 <body>
 <div class="pg">
+  <button class="jr" id="jr" type="button" hidden><span class="jr-s" id="jrs"></span><span class="jr-v" id="jrv"><i></i><em></em><b></b></span></button>
   <div class="ls" id="ls"></div>
   <section class="une rm-in" id="une" style="--i:4" aria-label="À la une" hidden><div class="une-r" id="uner"></div><div class="une-d" id="uned" aria-hidden="true"></div></section>
 </div>
@@ -252,6 +265,28 @@ function read(r) {
       .then(function (u) { r.cover = u || SITE + r.sg; paintRow(r); paintBg(); });
   }).catch(function () {});
 }
+
+/* ——— la ligne du jour : le trafic vers et depuis Monaco (relevé TomTom publié par le dépôt, branche « data ») ——— */
+var TRN = { 'nice-a8': 'Nice, A8', 'nice-basse': 'Nice, basse corniche', 'nice-moyenne': 'Nice, moyenne corniche', menton: 'Menton', vintimille: 'Vintimille' };
+var TR = [], trSens = new Date().getHours() < 13 ? 'vers' : 'depuis', trI = 0, trT = 0;
+function trLire() {
+  fetch('https://raw.githubusercontent.com/Nikoprdn/RM-test/data/trafic.json', { cache: 'no-store' }).then(function (x) { return x.json(); }).then(function (j) {
+    TR = j && j.axes && Date.now() - new Date(j.maj) < 45 * 6e4 ? j.axes : []; trPeint();
+  }).catch(function () {});
+}
+function trPeint() {
+  var jr = $('jr'), v = $('jrv'), l = TR.filter(function (a) { return a[trSens]; });
+  jr.hidden = !l.length; if (!l.length) return;
+  var a = l[trI % l.length], t = a[trSens], q = t.min / Math.max(1, t.sans), nom = TRN[a.id] || a.nom;
+  $('jrs').textContent = trSens === 'vers' ? 'Vers Monaco' : 'Depuis Monaco';
+  v.children[0].className = q < 1.15 ? '' : q < 1.4 ? 'tro' : 'trr';   /* fluide, ralenti, chargé (« o » et « r » sont déjà pris : .r est la ligne d'une radio) */
+  v.children[1].textContent = nom; v.children[2].textContent = t.min + ' min';
+  jr.setAttribute('aria-label', 'Trafic ' + (trSens === 'vers' ? 'vers Monaco depuis ' : 'depuis Monaco vers ') + nom + ' : ' + t.min + ' minutes. Toucher pour changer de sens.');
+}
+function trSuite() { var v = $('jrv'); if (document.hidden || $('jr').hidden) return; v.classList.add('va'); clearTimeout(trT); trT = setTimeout(function () { trI++; trPeint(); v.classList.remove('va'); }, 360); }
+$('jr').addEventListener('click', function (e) { if (e.isTrusted === false) return; trSens = trSens === 'vers' ? 'depuis' : 'vers'; trI = 0; trPeint(); });
+trLire(); var trA = setInterval(trSuite, 4500), trB = setInterval(trLire, 3e5);
+window.addEventListener('pagehide', function () { clearInterval(trA); clearInterval(trB); clearTimeout(trT); });
 
 /* ——— à la une : une grande carte par contenu du moment, qui défile seule ——— */
 var SEC = { pod: [79503683, 'podcasts-2'], news: [79601016, 'actualites'], jeu: [79620298, 'jeux'] };
