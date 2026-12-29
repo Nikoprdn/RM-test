@@ -63,8 +63,15 @@
      body a une hauteur fixe, c'est elle qui compte. La fiche d'un jeu garde son bouton au-dessus de la barre. */
   var PADCSS = 'body{padding-bottom:' + PAD + '!important}#md .ft{padding-bottom:calc(116px + env(safe-area-inset-bottom))}';
 
+  /* La fenêtre de l'application, c'est celle de GoodBarber (version web, aperçu) et aucune autre. Jusqu'au 29 décembre,
+     toute fenêtre parente lisible faisait l'affaire : la page Podcasts, qui n'était pas une section « Custom code » mais
+     une liste refaite dans le studio d'extensions de GoodBarber, vit dans le cadre d'une enveloppe — la barre allait
+     s'installer dans cette enveloppe, où ses onglets ne mènent nulle part (et jusque dans le studio du back-office).
+     « Sur mobile, je n'ai pas la barre dans l'onglet podcast. » (Nicolas, 29 décembre, 13 h 59). Désormais on remonte
+     les fenêtres parentes jusqu'à trouver l'application ; à défaut, la page garde sa barre pour elle. */
+  function estAppli(w) { try { var d = w.document; return !!(d && d.querySelector('gb-root,gb-app,#main-outlet-container')); } catch (e) { return false; } }
   var H = window;
-  if (!HOTE) { try { if (window.parent && window.parent !== window && window.parent.document) H = window.parent; } catch (e) { H = window; } }
+  if (!HOTE) { try { for (var w = window, n = 0; w.parent && w.parent !== w && n < 6; n++) { w = w.parent; if (estAppli(w)) { H = w; break; } } } catch (e) { H = window; } }
 
   /* ——— Page posée dans la fenêtre de l'application : on lui garde sa place, et la barre vit au-dessus ——— */
   if (H !== window) {
@@ -576,7 +583,7 @@
      y soit (15 s au plus), sinon la couleur de fond relevée serait fausse et la sortie des pages introuvable. */
   if (!HOTE) { demarre(); return; }
   (function attend(n) {
-    if ((document.body && document.getElementById('main-outlet-container')) || n > 150) demarre();
+    if ((document.body && (document.getElementById('main-outlet-container') || !document.querySelector('gb-root'))) || n > 150) demarre();
     else setTimeout(function () { attend(n + 1); }, 100);
   })(0);
 })();
