@@ -283,7 +283,8 @@ enveloppe (toute fenêtre parente lisible faisait l'affaire). Deux corrections :
 fenêtre de l'application GoodBarber (`gb-root`), sinon la page garde sa barre ; et Podcasts devient une section Custom code
 (`app/podcasts.html`, section 79850141, adresse `podcasts` ; l'ancienne, 79503683, reste en place sans lien). Sections de la
 barre : Accueil 79622242, Podcasts 79850141, Actualités 79849865, Jeux 79620298. Le téléphone de Nicolas n'est pas visible
-d'ici : ce qui s'y passe ne se vérifie que par lui.
+d'ici : ce qui s'y passe ne se vérifie que par lui. Le plus proche, à refaire après toute retouche : ouvrir chaque page seule,
+`https://testnicolas.goodbarber.app/apiv3/section/<id>/index.html` — la barre doit s'y poser d'elle-même.
 
 ---
 
